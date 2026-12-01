@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Testing the Impulse–Momentum Theorem</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#fff;--card:#f4f6fa;--tx:#0a2a5e;--mut:#4a5a70;--gold:#e0a81a;--ln:#c9d1de;--red:#b45309;--blue:#2e6dB4}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1626;--card:#16213a;--tx:#e8eefc;--mut:#a9b6d3;--ln:#33425f;--red:#f59e4b;--blue:#6fa8e8}}
+:root[data-theme="dark"]{--bg:#0e1626;--card:#16213a;--tx:#e8eefc;--mut:#a9b6d3;--ln:#33425f;--red:#f59e4b;--blue:#6fa8e8}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 Calibri,Segoe UI,Arial,sans-serif;padding:12px;max-width:1000px;margin:auto}
+h1{font:700 21px Cambria,Georgia,serif;margin:4px 0 2px;border-bottom:3px solid var(--gold);padding-bottom:6px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:10px;margin:10px 0}
+canvas{width:100%;display:block;border-radius:6px;background:var(--bg);border:1px solid var(--ln)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+label{display:flex;flex-direction:column;font-size:13px;color:var(--mut);min-width:150px;flex:1}
+input[type=range]{width:100%}
+button,select{font:inherit;padding:7px 12px;border-radius:7px;border:1px solid var(--tx);background:var(--bg);color:var(--tx);cursor:pointer}
+button.p{background:var(--tx);color:var(--bg);font-weight:700}
+button:disabled{opacity:.45;cursor:default}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border:1px solid var(--ln);padding:5px;text-align:center}th{background:var(--bg)}
+.ro{display:flex;flex-wrap:wrap;gap:8px}.ro div{background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:4px 9px;font-size:13px}.ro b{color:var(--red)}
+#msg{min-height:20px;color:var(--red);font-weight:600}
+.wrap{overflow-x:auto}
+</style></head><body>
+<h1>Explore — Testing the Impulse–Momentum Theorem</h1>
+<div class="card">
+<canvas id="app" width="960" height="230"></canvas>
+<div class="row" style="margin-top:8px">
+<label>① Cart mass m: <b id="mv">1.00 kg</b><input id="m" type="range" min="0.5" max="2" step="0.05" value="1"></label>
+<label>③ Incident speed: <b id="vv">0.80 m/s</b><input id="v" type="range" min="0.3" max="1.5" step="0.05" value="0.8"></label>
+<label>Bumper<select id="b"><option value="stiff">Stiff bumper</option><option value="soft">Soft bumper</option></select></label>
+<label>Playback<select id="sp"><option value="1">Real time</option><option value="0.25" selected>Slow motion (¼×)</option></select></label>
+</div>
+<div class="row" style="margin-top:8px"><button class="p" id="go">▶ Push cart</button><button id="rec" disabled>＋ Record in table</button><button id="clr">Reset table</button><span id="msg"></span></div>
+</div>
+<div class="card"><canvas id="gr" width="960" height="330"></canvas>
+<div class="ro" style="margin-top:8px"><div>v<sub>i</sub> = <b id="ovi">–</b> m/s</div><div>v<sub>f</sub> = <b id="ovf">–</b> m/s</div><div>Δt = <b id="odt">–</b> s</div><div>Δp = m(v<sub>f</sub>−v<sub>i</sub>) = <b id="odp">–</b> N·s</div><div>Impulse J (area) = <b id="oj">–</b> N·s</div><div>F<sub>peak</sub> = <b id="ofp">–</b> N</div></div></div>
+<div class="card wrap"><table><thead><tr><th>Trial</th><th>Bumper</th><th>m (kg)</th><th>v<sub>i</sub> (m/s)</th><th>v<sub>f</sub> (m/s)</th><th>Δt (s)</th><th>Δp (N·s)</th><th>J (N·s)</th><th>|J−Δp|/|Δp|</th></tr></thead><tbody id="tb"></tbody></table>
+<p style="color:var(--mut);margin:6px 0 0;font-size:13px">Run 1: stiff bumper. Run 2: stiff bumper, higher speed. Run 3: soft bumper, same speed as Run 1.</p></div>
+<div class="card"><b>Analyze what you collected</b><p id="an" style="margin:6px 0 0">Record at least one run to see the comparison.</p></div>
+<script>
+const $=id=>document.getElementById(id),A=$('app'),G=$('gr'),ca=A.getContext('2d'),cg=G.getContext('2d');
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const K={stiff:3200,soft:550},C={stiff:2.5,soft:2.2},XB=1.8,CW=0.22,DT=0.0005;
+let st={x:0.15,v:0,run:false,t:0,s:0},log=[],res=null,rows=[],raf,last;
+const gauss=()=>(Math.random()+Math.random()+Math.random()-1.5)*1.15;
+['m','v'].forEach(i=>$(i).oninput=()=>{$('mv').textContent=(+$('m').value).toFixed(2)+' kg';$('vv').textContent=(+$('v').value).toFixed(2)+' m/s';if(!st.run)draw()});
+function reset(){st={x:0.15,v:0,run:false,t:0,s:0};log=[];res=null;$('rec').disabled=true;['ovi','ovf','odt','odp','oj','ofp'].forEach(i=>$(i).textContent='–')}
+$('go').onclick=()=>{reset();st.v=+$('v').value;st.run=true;$('msg').textContent='';$('go').disabled=true;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)};
+function loop(now){const m=+$('m').value,b=$('b').value,k=K[b],c=C[b];let n=Math.round(Math.min(now-last,40)/1000*$('sp').value/DT);last=now;
+ while(n-->0&&st.run){const s=st.x+CW-XB;let F=0;if(s>0){F=Math.max(0,k*s+c*st.v);}
+  st.v+=(-F-0.01*Math.sign(st.v))/m*DT;st.x+=st.v*DT;st.t+=DT;st.s++;st.F=F;
+  if(st.s%5==0)log.push({t:st.t,v:st.v+gauss()*0.004,F:F+gauss()*0.2});
+  if(st.x<0.05||st.t>12||(st.v<=0&&st.x+CW<XB-0.15&&F==0&&log.length>200&&fl())){st.run=false}}
+ draw();if(st.run)raf=requestAnimationFrame(loop);else finish()}
+function fl(){return log.some(p=>p.F>1)}
+function finish(){$('go').disabled=false;const i0=log.findIndex(p=>p.F>1);if(i0<0){$('msg').textContent='The cart did not reach the bumper — increase the speed.';return}
+ let i1=log.length-1;while(i1>0&&log[i1].F<=1)i1--;const w=40,av=(a,b)=>{const s=log.slice(Math.max(0,a),b);return s.reduce((q,p)=>q+p.v,0)/s.length};
+ const m=+$('m').value,vi=av(i0-w-5,i0-5),vf=av(i1+5,i1+5+w),dt=(i1-i0)*0.0025;let J=0,fp=0;for(let i=i0;i<i1;i++){J+=(log[i].F+log[i+1].F)/2*0.0025;fp=Math.max(fp,log[i].F)}
+ res={i0,i1,vi,vf,dt,dp:m*(vf-vi),J,fp,m,b:$('b').value};
+ $('ovi').textContent=vi.toFixed(3);$('ovf').textContent=vf.toFixed(3);$('odt').textContent=dt.toFixed(3);$('odp').textContent=res.dp.toFixed(3);$('oj').textContent=J.toFixed(3);$('ofp').textContent=fp.toFixed(1);$('rec').disabled=false;draw()}
+$('rec').onclick=()=>{if(!res)return;if(rows.length>=3)rows.shift();rows.push(res);$('rec').disabled=true;table()};
+$('clr').onclick=()=>{rows=[];table()};
+function table(){const e=Math.abs;$('tb').innerHTML=[0,1,2].map(i=>{const r=rows[i];return r?`<tr><td>${i+1}</td><td>${r.b}</td><td>${r.m.toFixed(2)}</td><td>${r.vi.toFixed(3)}</td><td>${r.vf.toFixed(3)}</td><td>${r.dt.toFixed(3)}</td><td>${r.dp.toFixed(3)}</td><td>${r.J.toFixed(3)}</td><td>${(e(r.J-e(r.dp))/e(r.dp)*100).toFixed(1)}%</td></tr>`:`<tr><td>${i+1}${i==2?' (soft bumper)':''}</td><td colspan="8">&nbsp;</td></tr>`}).join('');
+ if(!rows.length){$('an').textContent='Record at least one run to see the comparison.';return}
+ const ok=rows.every(r=>Math.abs(Math.abs(r.dp)-r.J)/Math.abs(r.dp)<0.08);let t=`(a) J and |Δp| ${ok?'agree within about 8%':'differ by more than 8%'} in every recorded run, so the data ${ok?'support':'do not clearly support'} the impulse–momentum theorem (J = Δp) within experimental uncertainty.`;
+ const s=rows.find(r=>r.b=='soft'),h=rows.find(r=>r.b=='stiff');if(s&&h)t+=`<br>(b) Soft bumper: Δt = ${s.dt.toFixed(3)} s vs ${h.dt.toFixed(3)} s (stiff), F<sub>peak</sub> = ${s.fp.toFixed(1)} N vs ${h.fp.toFixed(1)} N. For a similar Δp, a longer contact time gives a smaller average force: F<sub>avg</sub> = Δp/Δt.`;$('an').innerHTML=t}
+function draw(){const w=A.width,h=A.height;ca.clearRect(0,0,w,h);const X=x=>40+x/2.1*(w-80),ty=170;
+ ca.fillStyle=css('--mut');ca.fillRect(30,ty,w-60,8);ca.fillStyle=css('--ln');for(let i=0;i<=20;i++)ca.fillRect(40+i*(w-80)/20,ty+8,1.5,i%5?4:8);
+ ca.fillStyle=css('--tx');ca.fillRect(34,ty-34,26,34);ca.fillStyle=css('--bg');ca.font='10px sans-serif';ca.fillText('motion',34,ty-18);ca.fillText('sensor',34,ty-8);
+ const xb=X(XB),sx=st.x+CW-XB,comp=Math.max(0,sx);ca.fillStyle=css('--tx');ca.fillRect(xb+14,ty-48,22,52);ca.fillStyle=css('--gold');ca.fillRect(xb+8,ty-26,6,16);
+ ca.strokeStyle=$('b').value=='stiff'?css('--tx'):css('--red');ca.lineWidth=3;ca.beginPath();const len=Math.max(4,18-comp*(w-80)/2.1);ca.moveTo(xb+8,ty-18);for(let i=1;i<=7;i++)ca.lineTo(xb+8-(i/7)*len,ty-18+(i%2?-6:6));ca.stroke();
+ ca.fillStyle=css('--mut');ca.font='11px sans-serif';ca.fillText('force sensor + '+$('b').value+' bumper',xb-70,ty-58);
+ const cx=X(st.x),cw=X(st.x+CW)-cx;ca.fillStyle=css('--blue');ca.fillRect(cx,ty-34,cw,28);ca.fillStyle=css('--tx');[cx+8,cx+cw-8].forEach(q=>{ca.beginPath();ca.arc(q,ty-3,6,0,7);ca.fill()});
+ ca.fillStyle='#fff';ca.font='bold 12px sans-serif';ca.fillText((+$('m').value).toFixed(2)+' kg',cx+cw/2-18,ty-16);
+ ca.fillStyle=css('--tx');ca.fillRect(w/2-45,20,90,28);ca.fillStyle=css('--bg');ca.font='11px sans-serif';ca.fillText('data logger',w/2-30,38);ca.fillStyle=st.run?'#3fbf6f':css('--mut');ca.beginPath();ca.arc(w/2+36,34,4,0,7);ca.fill();
+ ca.fillStyle=css('--tx');ca.font='bold 13px sans-serif';ca.fillText(`t = ${st.t.toFixed(2)} s   v = ${st.v.toFixed(2)} m/s   F = ${(st.F||0).toFixed(1)} N`,w-300,22);
+ plots()}
+function plots(){const w=G.width,h=G.height;cg.clearRect(0,0,w,h);const T=Math.max(1,log.length?log[log.length-1].t:1),L=60,R=w-15;
+ const pl=(y0,y1,key,lo,hi,col,tit,un)=>{cg.strokeStyle=css('--ln');cg.lineWidth=1;cg.strokeRect(L,y0,R-L,y1-y0);cg.fillStyle=css('--mut');cg.font='11px sans-serif';cg.fillText(tit+' ('+un+')',L+6,y0+13);
+  for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4,y=y1-(y1-y0)*i/4;cg.fillText(v.toFixed(Math.abs(hi)>20?0:1),L-34,y+4);cg.beginPath();cg.moveTo(L,y);cg.lineTo(R,y);cg.stroke()}
+  const X=t=>L+t/T*(R-L),Y=v=>y1-(v-lo)/(hi-lo)*(y1-y0);
+  if(key=='F'&&res){cg.fillStyle='rgba(224,168,26,.45)';cg.beginPath();cg.moveTo(X(log[res.i0].t),Y(0));for(let i=res.i0;i<=res.i1;i++)cg.lineTo(X(log[i].t),Y(log[i].F));cg.lineTo(X(log[res.i1].t),Y(0));cg.fill();cg.fillStyle=css('--red');cg.fillText('J = area = '+res.J.toFixed(2)+' N·s',X(log[res.i0].t)+6,y0+28)}
+  if(key=='v'&&res){cg.setLineDash([4,4]);cg.strokeStyle=css('--red');[res.i0,res.i1].forEach(i=>{cg.beginPath();cg.moveTo(X(log[i].t),y0);cg.lineTo(X(log[i].t),y1);cg.stroke()});cg.setLineDash([])}
+  cg.strokeStyle=col;cg.lineWidth=1.6;cg.beginPath();log.forEach((p,i)=>{i?cg.lineTo(X(p.t),Y(p[key])):cg.moveTo(X(p.t),Y(p[key]))});cg.stroke()};
+ const vm=Math.max(0.5,+$('v').value*1.1),fm=Math.max(20,Math.ceil((res?res.fp:+$('v').value*Math.sqrt(K[$('b').value]*+$('m').value)*1.1)/10)*10+10);
+ pl(12,150,'v',-vm,vm,css('--blue'),'Velocity','m/s');pl(172,310,'F',0,fm,css('--tx'),'Force','N');cg.fillStyle=css('--mut');cg.fillText('time (s) →  0 – '+T.toFixed(1),R-120,324)}
+reset();table();draw();
+</script></body></html>

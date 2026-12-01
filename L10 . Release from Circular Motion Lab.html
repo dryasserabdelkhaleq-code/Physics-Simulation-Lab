@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Release from Circular Motion Lab</title>
+<style>
+:root{--bg:#f3f6fa;--card:#fff;--tx:#17212e;--mut:#5a6878;--bd:#d5dde8;--ac:#1d63c4;--rd:#c23b3b;--ok:#17814a;--cv:#eaf0f7;--gl:#b7c2d0;--bung:#6b4a2f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f151d;--card:#171f2a;--tx:#e6ecf3;--mut:#9aa8b8;--bd:#2b3646;--ac:#6aa6ff;--rd:#ef7a7a;--ok:#4cc58a;--cv:#111a25;--gl:#3a4757;--bung:#d2a06d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f151d;--card:#171f2a;--tx:#e6ecf3;--mut:#9aa8b8;--bd:#2b3646;--ac:#6aa6ff;--rd:#ef7a7a;--ok:#4cc58a;--cv:#111a25;--gl:#3a4757;--bung:#d2a06d;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:16px}
+h1{font:600 22px/1.2 Georgia,serif;margin:4px 0 2px}
+h2{font:600 16px/1.3 Georgia,serif;margin:0 0 8px}
+.sub,.note{color:var(--mut);font-size:13px;margin:0 0 12px}
+section{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px;margin-bottom:14px}
+canvas{width:100%;height:auto;display:block;border-radius:8px;background:var(--cv)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px 18px}
+.two{display:grid;grid-template-columns:minmax(0,2fr) minmax(220px,1fr);gap:14px}
+@media(max-width:700px){.two{grid-template-columns:1fr}}
+label{display:block;font-size:13px;color:var(--mut)}
+label b{color:var(--tx)}
+input[type=range]{width:100%}
+select,button{font:inherit;border-radius:7px;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:7px 12px;cursor:pointer}
+button.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.live{background:var(--cv);border-radius:8px;padding:10px;font-size:13px;margin-bottom:10px}
+.live b{font-size:15px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:480px;font-size:14px}
+th,td{border:1px solid var(--bd);padding:7px 9px;text-align:left}
+th{background:var(--cv);font-weight:600}
+td.e{color:var(--mut)}
+.k{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:5px}
+</style></head>
+<body><main>
+<h1>Releasing an object from circular motion</h1>
+<p class="sub">Whirl the bung in a horizontal circle, let go at a chosen point, and see which way it flies. The view is from above.</p>
+
+<section>
+<div class="grid">
+<label>Speed of bung: <b id="o1"></b> m/s<input id="v" type="range" min="1" max="6" step="0.5" value="2"></label>
+<label>String length (radius): <b id="o2"></b> m<input id="r" type="range" min="0.3" max="0.6" step="0.05" value="0.5"></label>
+<label>Mass of bung: <b id="o3"></b> kg<input id="m" type="range" min="0.02" max="0.1" step="0.01" value="0.05"></label>
+<label>Release point (clock position)
+<select id="cp"><option value="3" selected>3 o&#8217;clock</option><option value="6">6 o&#8217;clock</option><option value="9">9 o&#8217;clock</option><option value="12">12 o&#8217;clock</option><option value="1">1 o&#8217;clock</option><option value="2">2 o&#8217;clock</option><option value="4">4 o&#8217;clock</option><option value="5">5 o&#8217;clock</option><option value="7">7 o&#8217;clock</option><option value="8">8 o&#8217;clock</option><option value="10">10 o&#8217;clock</option><option value="11">11 o&#8217;clock</option></select></label>
+</div>
+<div class="row"><button class="pri" id="go">Whirl and release at that point</button><button id="now" disabled>Open finger now</button><button id="clr">Clear runs</button>
+<label style="display:flex;gap:6px;align-items:center">Playback <select id="sp"><option value="1">Normal</option><option value="0.5" selected>Slow</option><option value="0.2">Very slow</option></select></label></div>
+</section>
+
+<section class="two">
+<div><canvas id="cv" width="640" height="520" aria-label="Top view of a bung whirled on a string"></canvas></div>
+<div>
+<div class="live" id="live"></div>
+<div class="live" style="margin-bottom:6px"><b>String tension against speed</b><canvas id="gr" width="260" height="170" style="margin-top:6px"></canvas></div>
+<div class="note" style="margin:0"><span class="k" style="background:var(--rd)"></span>force on the bung &nbsp; <span class="k" style="background:var(--ac)"></span>tug on your finger</div>
+</div>
+</section>
+
+<section>
+<h2>Data table</h2>
+<div class="scroll"><table>
+<thead><tr><th>Run</th><th>Release point on the grid</th><th>Flight direction (outward from the center / along the tangent)</th></tr></thead>
+<tbody id="tb"></tbody></table></div>
+<p class="note" style="margin-top:10px"><b>While the bung circles:</b> the string pulls the bung toward the center, and you feel the string tug your finger toward the bung (outward). Once you let go, the string no longer pulls, so there is no force along the radius.</p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d'),gr=$('gr'),gx=gr.getContext('2d'),css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const CX=320,CY=260,PX=380,D2R=Math.PI/180;
+let mode='idle',th=0,target=90,prevK=0,fl=null,runs=[],last=0;
+const P=()=>({v:+$('v').value,r:+$('r').value,m:+$('m').value});
+function sync(){const p=P();$('o1').textContent=p.v.toFixed(1);$('o2').textContent=p.r.toFixed(2);$('o3').textContent=p.m.toFixed(2);live();graph();if(mode=='idle')draw()}
+['v','r','m'].forEach(i=>$(i).oninput=sync);$('cp').onchange=()=>{if(mode=='idle')draw()};
+function live(){const p=P(),T=p.m*p.v*p.v/p.r,w=p.v/p.r;
+ $('live').innerHTML=mode=='fly'||mode=='done'?'<b>String slack: tension = 0 N</b><br>The bung moves in a straight line at constant speed '+p.v.toFixed(1)+' m/s.':
+ 'Tension in string T = mv&sup2;/r<br><b>'+T.toFixed(2)+' N</b> &nbsp; (pull on the bung, toward the center)<br>Angular speed '+w.toFixed(1)+' rad/s &nbsp; period '+(2*Math.PI/w).toFixed(2)+' s'}
+function graph(){const p=P();gx.clearRect(0,0,260,170);gx.fillStyle=css('--cv');gx.fillRect(0,0,260,170);const L=34,B=140,W=210,H=120,Tm=p.m*36/p.r;
+ gx.strokeStyle=css('--mut');gx.fillStyle=css('--mut');gx.font='10px system-ui';gx.beginPath();gx.moveTo(L,10);gx.lineTo(L,B);gx.lineTo(L+W,B);gx.stroke();
+ gx.textAlign='center';[1,2,3,4,5,6].forEach(v=>gx.fillText(v,L+W*v/6,B+13));gx.fillText('speed v (m/s)',L+W/2,B+26);gx.textAlign='right';gx.fillText(Tm.toFixed(1)+' N',L-3,16);gx.fillText('0',L-3,B+3);
+ gx.strokeStyle=css('--ac');gx.lineWidth=2;gx.beginPath();for(let i=0;i<=60;i++){const v=6*i/60,T=p.m*v*v/p.r,x=L+W*v/6,y=B-H*T/Tm;i?gx.lineTo(x,y):gx.moveTo(x,y)}gx.stroke();
+ const T=p.m*p.v*p.v/p.r;gx.fillStyle=css('--rd');gx.beginPath();gx.arc(L+W*p.v/6,B-H*T/Tm,5,0,7);gx.fill()}
+function arrow(x0,y0,x1,y1,col){const a=Math.atan2(y1-y0,x1-x0);ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x1-10*Math.cos(a-.4),y1-10*Math.sin(a-.4));ctx.lineTo(x1-10*Math.cos(a+.4),y1-10*Math.sin(a+.4));ctx.fill()}
+function draw(){const p=P(),R=p.r*PX;ctx.clearRect(0,0,640,520);ctx.fillStyle=css('--cv');ctx.fillRect(0,0,640,520);
+ ctx.strokeStyle=css('--gl');ctx.lineWidth=1.5;ctx.setLineDash([6,5]);ctx.beginPath();ctx.arc(CX,CY,R,0,7);ctx.stroke();ctx.setLineDash([]);
+ for(let c=1;c<=12;c++){const a=c*30*D2R,s=Math.sin(a),k=-Math.cos(a),major=c%3==0,sel=c==+$('cp').value;
+  ctx.strokeStyle=sel?css('--ac'):css('--gl');ctx.lineWidth=sel?3:1.5;ctx.beginPath();ctx.moveTo(CX+(R-(major?14:7))*s,CY+(R-(major?14:7))*k);ctx.lineTo(CX+(R+(major?14:7))*s,CY+(R+(major?14:7))*k);ctx.stroke();
+  if(major||sel){ctx.fillStyle=sel?css('--ac'):css('--mut');ctx.font=(major?'600 ':'')+'12px system-ui';ctx.textAlign='center';ctx.fillText(c,CX+(R+28)*s,CY+(R+28)*k+4)}}
+ runs.forEach((r,i)=>{ctx.strokeStyle=css('--ok');ctx.globalAlpha=.5;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(r.x0,r.y0);ctx.lineTo(r.x1,r.y1);ctx.stroke();ctx.globalAlpha=1;ctx.fillStyle=css('--ok');ctx.font='600 12px system-ui';ctx.textAlign='center';ctx.fillText(i+1,r.x1,r.y1)});
+ let bx,by;if(mode=='fly'||mode=='done'){bx=CX+fl.x*PX;by=CY+fl.y*PX}else{const a=th*D2R;bx=CX+R*Math.sin(a);by=CY-R*Math.cos(a)}
+ if(mode=='whirl'||mode=='idle'){ctx.strokeStyle=css('--tx');ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(CX,CY);ctx.lineTo(bx,by);ctx.stroke()}
+ ctx.fillStyle='#e0a98a';ctx.beginPath();ctx.arc(CX,CY,11,0,7);ctx.fill();ctx.fillStyle=css('--mut');ctx.font='11px system-ui';ctx.textAlign='left';ctx.fillText('finger (center)',CX+15,CY+20);
+ ctx.fillStyle=css('--bung');ctx.beginPath();ctx.arc(bx,by,10,0,7);ctx.fill();
+ if(mode=='whirl'){const a=th*D2R,s=Math.sin(a),k=-Math.cos(a),L=Math.min(110,22+p.m*p.v*p.v/p.r*60);arrow(bx,by,bx-L*s,by-L*k,css('--rd'));arrow(CX,CY,CX+L*s*.9,CY+L*k*.9,css('--ac'))}
+ if(mode!='idle'){const a=mode=='whirl'?th*D2R:fl.a,vx=Math.cos(a),vy=Math.sin(a);ctx.strokeStyle=css('--tx');ctx.setLineDash([2,3]);ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(bx+vx*60,by+vy*60);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=css('--tx');ctx.font='11px system-ui';ctx.textAlign='left';ctx.fillText('velocity',bx+vx*62,by+vy*62)}
+ ctx.fillStyle=css('--mut');ctx.font='12px system-ui';ctx.textAlign='left';ctx.fillText(mode=='whirl'?'whirling':mode=='idle'?'press the button to start':'string released',12,22)}
+function table(){let h='';for(let i=0;i<5;i++){const r=runs[i];h+=r?'<tr><td>'+(i+1)+'</td><td>'+r.pt+'</td><td>'+r.dir+'</td></tr>':'<tr><td>'+(i+1)+'</td><td class="e" colspan="2">-</td></tr>'}$('tb').innerHTML=h}
+function release(){const p=P(),a=th*D2R;fl={x:p.r*Math.sin(a),y:-p.r*Math.cos(a),a,vx:p.v*Math.cos(a),vy:p.v*Math.sin(a),x0:p.r*Math.sin(a),y0:-p.r*Math.cos(a),rec:false};
+ const c=Math.round((((th%360)+360)%360)/30)||12;fl.pt=c+' o\u2019clock';mode='fly';$('now').disabled=true;live()}
+function begin(){const p=P();target=(+$('cp').value%12)*30;th=target-540;prevK=Math.floor((th-target)/360);mode='whirl';$('now').disabled=false;$('go').disabled=true;live()}
+$('go').onclick=begin;$('now').onclick=()=>{if(mode=='whirl')release()};
+$('clr').onclick=()=>{runs=[];mode='idle';fl=null;$('go').disabled=false;$('go').textContent='Whirl and release at that point';$('now').disabled=true;table();live();draw()};
+function finish(){const p=P(),dx=fl.x-fl.x0,dy=fl.y-fl.y0,d=Math.hypot(dx,dy),rl=Math.hypot(fl.x0,fl.y0),ang=Math.acos((dx*fl.x0+dy*fl.y0)/(d*rl))/D2R;
+ if(runs.length<5)runs.push({pt:fl.pt,dir:ang>45?'Along the tangent ('+ang.toFixed(0)+'\u00b0 to the string)':'Outward from the center ('+ang.toFixed(0)+'\u00b0 to the string)',x0:CX+fl.x0*PX,y0:CY+fl.y0*PX,x1:CX+fl.x*PX,y1:CY+fl.y*PX});table();fl.rec=true}
+function loop(ts){const dt=Math.min(.04,(ts-last)/1000)*(+$('sp').value);last=ts;const p=P();
+ if(mode=='whirl'){th+=(p.v/p.r)/D2R*dt;const k=Math.floor((th-target)/360);if(k>prevK){th=target;release()}prevK=k;draw()}
+ else if(mode=='fly'){fl.x+=fl.vx*dt;fl.y+=fl.vy*dt;if(!fl.rec&&Math.hypot(fl.x-fl.x0,fl.y-fl.y0)>.35){finish();fl.rec=true}
+  if(fl.rec&&Math.abs(CX+fl.x*PX-320)>340||Math.abs(CY+fl.y*PX-260)>290){if(!fl.rec)finish();mode='done';$('go').disabled=false;if(runs.length>=5)$('go').textContent='5 runs done: clear runs to repeat'}
+  draw()}
+ requestAnimationFrame(loop)}
+table();sync();requestAnimationFrame(loop);
+</script></body></html>

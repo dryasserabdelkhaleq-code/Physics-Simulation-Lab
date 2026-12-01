@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Recoil When Two Students Push Apart</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#fff;--card:#f4f6fa;--tx:#0a2a5e;--mut:#4a5a70;--gold:#e0a81a;--ln:#c9d1de;--red:#b45309;--blue:#2e6db4;--grn:#3f6b52}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1626;--card:#16213a;--tx:#e8eefc;--mut:#a9b6d3;--ln:#33425f;--red:#f59e4b;--blue:#6fa8e8;--grn:#6fcf97}}
+:root[data-theme="dark"]{--bg:#0e1626;--card:#16213a;--tx:#e8eefc;--mut:#a9b6d3;--ln:#33425f;--red:#f59e4b;--blue:#6fa8e8;--grn:#6fcf97}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0 auto;background:var(--bg);color:var(--tx);font:15px/1.4 Calibri,Segoe UI,Arial,sans-serif;padding:12px;max-width:1000px}
+h1{font:700 21px Cambria,Georgia,serif;margin:4px 0 2px;border-bottom:3px solid var(--gold);padding-bottom:6px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:10px;margin:10px 0}
+canvas{width:100%;display:block;border-radius:6px;background:var(--bg);border:1px solid var(--ln)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:8px}
+label{display:flex;flex-direction:column;font-size:13px;color:var(--mut);min-width:150px;flex:1}
+input[type=range]{width:100%}
+button,select{font:inherit;padding:7px 12px;border-radius:7px;border:1px solid var(--tx);background:var(--bg);color:var(--tx);cursor:pointer}
+button.p{background:var(--tx);color:var(--bg);font-weight:700}button:disabled{opacity:.45}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border:1px solid var(--ln);padding:5px;text-align:center}th{background:var(--bg)}
+.ro{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.ro div{background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:4px 9px;font-size:13px}.ro b{color:var(--red)}
+.wrap{overflow-x:auto}
+</style></head><body>
+<h1>Explore — Recoil When Two Students Push Apart</h1>
+<div class="card"><canvas id="c" width="960" height="270"></canvas>
+<div class="row"><label>Pairing<select id="mode"><option value="0">Similar masses (both push)</option><option value="1">Heavier vs lighter (both push)</option><option value="2">One-sided push (student A pushes, B stays rigid)</option></select></label>
+<label>Student A (left) mass: <b id="ma">60 kg</b><input id="a" type="range" min="40" max="100" value="60"></label>
+<label>Student B (right) mass: <b id="mb">60 kg</b><input id="b" type="range" min="40" max="100" value="60"></label>
+<label>Push strength: <b id="fv">150 N</b><input id="f" type="range" min="80" max="250" step="10" value="150"></label></div>
+<div class="row"><button class="p" id="go">▶ Push!</button><button id="rst">↺ Reset chairs</button><button id="rec" disabled>＋ Record in table</button></div>
+<div class="ro"><div>Distance A: <b id="da">–</b> m</div><div>Distance B: <b id="db">–</b> m</div><div>Speed A: <b id="va">–</b> m/s</div><div>Speed B: <b id="vb">–</b> m/s</div><div>p<sub>A</sub> = <b id="pa">–</b></div><div>p<sub>B</sub> = <b id="pb">–</b> kg·m/s</div><div>p<sub>A</sub>+p<sub>B</sub> = <b id="pt">–</b></div></div></div>
+<div class="card wrap"><table><thead><tr><th>Pairing</th><th>Masses A / B (kg)</th><th>Distance A (m)</th><th>Distance B (m)</th><th>Which student moved further?</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="card"><b>Analyze what you collected</b><p id="an" style="margin:6px 0 0">Run the three pairings and record each run.</p></div>
+<script>
+const $=i=>document.getElementById(i),cv=$('c'),x=cv.getContext('2d'),css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const names=['Similar masses','Heavier vs lighter','One-sided push'],MU=0.12,TAU=0.3,S0=3.0,SC=140; // friction decel m/s², pulse s, start x (m), px/m
+let s,res=null,rows={},raf,last;
+function reset(){const mb=+$('b').value,ma=+$('a').value;s={xa:S0-0.35,xb:S0+0.35,va:0,vb:0,t:0,on:false,ma,mb};res=null;$('rec').disabled=true;['da','db','va','vb','pa','pb','pt'].forEach(i=>$(i).textContent='–')}
+function mode(){const m=$('mode').value;if(m==0){$('a').value=$('b').value=60}if(m==1){$('a').value=85;$('b').value=55}if(m==2){$('a').value=70;$('b').value=70}lab();reset();draw()}
+function lab(){$('ma').textContent=$('a').value+' kg';$('mb').textContent=$('b').value+' kg';$('fv').textContent=$('f').value+' N'}
+$('mode').onchange=mode;['a','b','f'].forEach(i=>$(i).oninput=()=>{lab();if(!s.on){reset();draw()}});
+$('rst').onclick=()=>{cancelAnimationFrame(raf);$('go').disabled=false;reset();draw()};
+$('go').onclick=()=>{reset();s.on=true;s.phase=1;$('go').disabled=true;last=performance.now();raf=requestAnimationFrame(step)};
+function step(now){let n=Math.round(Math.min(now-last,40)/1000/0.002);last=now;const F0=+$('f').value;
+ while(n-->0&&s.on){const dt=0.002;let F=s.t<TAU?F0*Math.sin(Math.PI*s.t/TAU):0;s.F=F;
+  s.va+=-F/s.ma*dt;s.vb+=F/s.mb*dt;   // Newton's 3rd law: equal and opposite forces (B is pushed even if he stays rigid)
+  [['va','xa',-1],['vb','xb',1]].forEach(([v,p,d])=>{const sp=Math.abs(s[v]);if(s.t>=TAU){const nsp=Math.max(0,sp-MU*dt);s[v]=d*nsp}s[p]+=s[v]*dt});
+  s.t+=dt;if(s.t>TAU&&s.va==0&&s.vb==0)s.on=false;
+  if(s.t>=TAU&&!s.v0){s.v0=[Math.abs(s.va),Math.abs(s.vb)]}}
+ draw();if(s.on)raf=requestAnimationFrame(step);else done()}
+function done(){$('go').disabled=false;const da=S0-0.35-s.xa,db=s.xb-(S0+0.35),[v1,v2]=s.v0;res={m:+$('mode').value,ma:s.ma,mb:s.mb,da,db};
+ $('da').textContent=da.toFixed(2);$('db').textContent=db.toFixed(2);$('va').textContent=v1.toFixed(2);$('vb').textContent=v2.toFixed(2);
+ const pa=-s.ma*v1,pb=s.mb*v2;$('pa').textContent=pa.toFixed(1);$('pb').textContent=pb.toFixed(1);$('pt').textContent=(pa+pb).toFixed(1);$('rec').disabled=false;draw()}
+$('rec').onclick=()=>{rows[res.m]=res;$('rec').disabled=true;table()};
+function who(r){const d=r.da-r.db;return Math.abs(d)<0.05?'Both moved about the same distance':d>0?'Student A (lighter)':'Student B (lighter)'}
+function table(){$('tb').innerHTML=[0,1,2].map(i=>{const r=rows[i];if(!r)return`<tr><td>${names[i]}</td><td colspan="4">&nbsp;</td></tr>`;let w=who(r);if(Math.abs(r.da-r.db)>=0.05)w=(r.da>r.db?'Student A':'Student B')+(r.ma==r.mb?'':' (lighter)');
+ return`<tr><td>${names[i]}</td><td>${r.ma} / ${r.mb}</td><td>${r.da.toFixed(2)}</td><td>${r.db.toFixed(2)}</td><td>${w}</td></tr>`}).join('');
+ let t='';const r0=rows[0],r1=rows[1],r2=rows[2];
+ if(r1)t+=`(a) With different masses, the <b>lighter</b> student moves farther (${r1.da>r1.db?'A':'B'}: ${Math.max(r1.da,r1.db).toFixed(2)} m vs ${Math.min(r1.da,r1.db).toFixed(2)} m). The push gives both chairs equal and opposite impulses, so the changes in momentum are equal in size; a smaller mass gets a larger speed, and so travels farther before friction stops it.`;
+ if(r2)t+=`${t?'<br>':''}(b) When only one student pushed, <b>both</b> chairs moved (${r2.da.toFixed(2)} m and ${r2.db.toFixed(2)} m). The pushed student's palms pushed back with an equal and opposite force — forces in an interaction come in pairs (Newton's third law).`;
+ if(r0&&!r1&&!r2)t=`Similar masses: both chairs moved about the same distance (${r0.da.toFixed(2)} m and ${r0.db.toFixed(2)} m).`;$('an').innerHTML=t||'Run the three pairings and record each run.'}
+function person(px,y,face,col,m,push){const k=0.8+m/300;x.fillStyle=css('--mut');x.fillRect(px-22,y-8,44,6);[-16,16].forEach(o=>{x.fillStyle=css('--tx');x.beginPath();x.arc(px+o,y+2,5,0,7);x.fill()});
+ x.fillStyle=css('--mut');x.fillRect(px-3,y-30,6,22);x.fillStyle=col;x.fillRect(px-13*k,y-72*k,26*k,44*k);x.fillStyle='#d9a47a';x.beginPath();x.arc(px,y-82*k,10,0,7);x.fill();
+ x.strokeStyle=col;x.lineWidth=6;x.beginPath();x.moveTo(px,y-60*k);x.lineTo(px+face*(push?34:22),y-52*k);x.stroke()}
+function draw(){const w=cv.width,fl=205,X=m=>m*SC;x.clearRect(0,0,w,cv.height);x.fillStyle=css('--card');x.fillRect(0,fl,w,cv.height-fl);x.fillStyle=css('--ln');x.fillRect(0,fl,w,3);
+ for(let i=0;i<=6;i++){x.fillStyle=css('--mut');x.font='11px sans-serif';x.fillText(i+' m',X(i*1)-8+(S0*0)-(S0-3)*SC,fl+30)}
+ const sx=X(S0);x.fillStyle=css('--gold');x.fillRect(sx-3,fl+3,6,12);x.fillStyle=css('--mut');x.font='11px sans-serif';x.fillText('start strip',sx-26,fl+34);
+ if(res){[[res.xa,'A'],[res.xb,'B']].forEach(([p,n])=>{});const pa=S0-0.35-res.da,pb=S0+0.35+res.db;x.strokeStyle=css('--red');x.lineWidth=3;[pa,pb].forEach(p=>{x.beginPath();x.moveTo(X(p),fl-4);x.lineTo(X(p),fl+16);x.stroke()});x.fillStyle=css('--red');x.font='bold 12px sans-serif';x.fillText('stop: '+res.da.toFixed(2)+' m',X(pa)-30,fl+52);x.fillText('stop: '+res.db.toFixed(2)+' m',X(pb)-30,fl+52)}
+ const pu=s.on&&s.t<TAU;person(X(s.xa)-X(S0)+sx,fl,1,css('--blue'),s.ma,pu);person(X(s.xb)-X(S0)+sx,fl,-1,css('--grn'),s.mb,pu);
+ x.fillStyle=css('--tx');x.font='bold 13px sans-serif';x.fillText('A  '+s.ma+' kg',X(s.xa)-X(S0)+sx-30,fl-125);x.fillText('B  '+s.mb+' kg',X(s.xb)-X(S0)+sx-30,fl-125);
+ if(pu){const F=s.F||0,L=Math.min(60,F/4);x.strokeStyle=css('--red');x.lineWidth=4;[[sx-2,-1],[sx+2,1]].forEach(([p,d])=>{x.beginPath();x.moveTo(p,fl-60);x.lineTo(p+d*L,fl-60);x.stroke()});x.fillStyle=css('--red');x.fillText('equal & opposite forces: '+F.toFixed(0)+' N',sx-90,fl-168)}}
+lab();mode();
+</script></body></html>

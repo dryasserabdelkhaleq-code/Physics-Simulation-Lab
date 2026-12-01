@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Collision Types Lab</title>
+<style>
+:root{--bg:#f3f6fa;--card:#fff;--tx:#17212e;--mut:#5a6878;--bd:#d5dde8;--ac:#1d63c4;--b:#d9731f;--ok:#17814a;--bad:#c23b3b;--track:#b9c3d0;--cv:#e9f0f8;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f151d;--card:#171f2a;--tx:#e6ecf3;--mut:#9aa8b8;--bd:#2b3646;--ac:#6aa6ff;--b:#f0974d;--ok:#4cc58a;--bad:#ef7a7a;--track:#3a4757;--cv:#111a25;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f151d;--card:#171f2a;--tx:#e6ecf3;--mut:#9aa8b8;--bd:#2b3646;--ac:#6aa6ff;--b:#f0974d;--ok:#4cc58a;--bad:#ef7a7a;--track:#3a4757;--cv:#111a25;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:16px}
+h1{font:600 22px/1.2 Georgia,serif;margin:4px 0 2px}
+h2{font:600 16px/1.3 Georgia,serif;margin:0 0 8px}
+.sub,.note{color:var(--mut);font-size:13px;margin:0 0 12px}
+section{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px;margin-bottom:14px}
+canvas{width:100%;height:auto;display:block;border-radius:8px;background:var(--cv)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px 18px}
+label{display:block;font-size:13px;color:var(--mut)}
+label b{color:var(--tx)}
+input[type=range]{width:100%}
+select,button{font:inherit;border-radius:7px;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:7px 12px;cursor:pointer}
+button.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.seg button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{border:1px solid var(--bd);padding:6px 9px;text-align:center}
+th{background:var(--cv);font-weight:600}
+tr.cur td{background:var(--cv);font-weight:600}
+.bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:10px}
+.bar{height:12px;border-radius:6px;margin:3px 0}
+.msg{margin-top:8px;font-size:14px}
+</style></head>
+<body><main>
+<h1>Elastic, inelastic and perfectly inelastic collisions</h1>
+<p class="sub">Collide two trolleys on a frictionless track and compare velocity, momentum and kinetic energy before and after.</p>
+
+<section>
+<h2>Collision type</h2>
+<div class="seg" id="seg">
+<button data-t="el" aria-pressed="true">Elastic (e = 1)</button>
+<button data-t="in" aria-pressed="false">Inelastic (0 &lt; e &lt; 1)</button>
+<button data-t="pi" aria-pressed="false">Perfectly inelastic (e = 0)</button>
+</div>
+<div class="grid">
+<label>Mass of A: <b id="o1"></b> kg<input id="m1" type="range" min="0.2" max="3" step="0.1" value="1"></label>
+<label>Mass of B: <b id="o2"></b> kg<input id="m2" type="range" min="0.2" max="3" step="0.1" value="1"></label>
+<label>Initial velocity of A: <b id="o3"></b> m/s<input id="u1" type="range" min="-2" max="3" step="0.1" value="1.5"></label>
+<label>Initial velocity of B: <b id="o4"></b> m/s<input id="u2" type="range" min="-2" max="3" step="0.1" value="0"></label>
+<label id="eW">Coefficient of restitution e: <b id="o5"></b><input id="ee" type="range" min="0.05" max="0.95" step="0.05" value="0.5"></label>
+</div>
+<div class="row"><button class="pri" id="go">Run collision</button><button id="rs">Reset</button>
+<label style="display:flex;gap:6px;align-items:center">Playback
+<select id="sp"><option value="1">Normal</option><option value="0.4" selected>Slow</option><option value="0.15">Very slow</option></select></label></div>
+</section>
+
+<section>
+<canvas id="cv" width="900" height="230" aria-label="Collision animation"></canvas>
+<div class="msg" id="msg"></div>
+</section>
+
+<section>
+<h2>Values before and after</h2>
+<div class="scroll"><table>
+<thead><tr><th></th><th>v<sub>A</sub> (m/s)</th><th>v<sub>B</sub> (m/s)</th><th>p total (kg·m/s)</th><th>E<sub>k</sub> A (J)</th><th>E<sub>k</sub> B (J)</th><th>E<sub>k</sub> total (J)</th><th>Relative speed (m/s)</th><th>e</th></tr></thead>
+<tbody id="tb"></tbody></table></div>
+<div class="bars" id="bars"></div>
+<p class="note" style="margin-top:10px">e = (v<sub>B</sub> &minus; v<sub>A</sub>) / (u<sub>A</sub> &minus; u<sub>B</sub>): speed of separation divided by speed of approach.</p>
+</section>
+
+<section>
+<h2>All three types at once (same masses and velocities)</h2>
+<div class="scroll"><table>
+<thead><tr><th>Type</th><th>e</th><th>v<sub>A</sub> after (m/s)</th><th>v<sub>B</sub> after (m/s)</th><th>p after (kg·m/s)</th><th>E<sub>k</sub> after (J)</th><th>E<sub>k</sub> lost</th></tr></thead>
+<tbody id="cmp"></tbody></table></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d'),css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const W=0.4,TR=4,PX=(900-60)/TR,X=m=>30+m*PX,NAMES={el:'Elastic',in:'Inelastic',pi:'Perfectly inelastic'};
+let type='el',st=null,last=0;
+[['m1','o1'],['m2','o2'],['u1','o3'],['u2','o4'],['ee','o5']].forEach(([i,o])=>{$(i).oninput=()=>{upd();reset()}});
+document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{type=b.dataset.t;document.querySelectorAll('#seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));upd();reset()});
+const P=()=>({m1:+$('m1').value,m2:+$('m2').value,u1:+$('u1').value,u2:+$('u2').value});
+const E=t=>t=='el'?1:t=='pi'?0:+$('ee').value;
+function after(p,e){const M=p.m1+p.m2,c=p.m1*p.u1+p.m2*p.u2,d=p.u1-p.u2;return{v1:(c-p.m2*e*d)/M,v2:(c+p.m1*e*d)/M}}
+const ke=(m,v)=>.5*m*v*v,f3=x=>(Math.abs(x)<5e-4?0:x).toFixed(3);
+function upd(){['m1','m2','u1','u2'].forEach((k,i)=>$('o'+(i+1)).textContent=(+$(k).value).toFixed(1));$('o5').textContent=(+$('ee').value).toFixed(2);$('eW').style.display=type=='in'?'block':'none'}
+function row(lbl,m1,m2,v1,v2,cls,rel,ev){const k1=ke(m1,v1),k2=ke(m2,v2);return'<tr class="'+(cls||'')+'"><td>'+lbl+'</td><td>'+f3(v1)+'</td><td>'+f3(v2)+'</td><td>'+f3(m1*v1+m2*v2)+'</td><td>'+f3(k1)+'</td><td>'+f3(k2)+'</td><td>'+f3(k1+k2)+'</td><td>'+rel+'</td><td>'+ev+'</td></tr>'}
+function tables(){
+ const p=P(),e=E(type),a=after(p,e),k0=ke(p.m1,p.u1)+ke(p.m2,p.u2),k1=ke(p.m1,a.v1)+ke(p.m2,a.v2);
+ const ok=p.u1>p.u2;
+ $('tb').innerHTML=row('Before',p.m1,p.m2,p.u1,p.u2,'','approach: '+f3(p.u1-p.u2),'not defined yet')+(ok?row('After ('+NAMES[type]+')',p.m1,p.m2,a.v1,a.v2,'cur','separation: '+f3(a.v2-a.v1),((a.v2-a.v1)/(p.u1-p.u2)).toFixed(2)):'<tr><td>After</td><td class="mut" colspan="8">No collision: A must be faster than B (u<sub>A</sub> &gt; u<sub>B</sub>)</td></tr>');
+ const pct=k0>0?(ok?(k0-k1)/k0*100:0):0;
+ $('bars').innerHTML=['Before','After'].map((n,i)=>{const k=i?(ok?k1:k0):k0,w=k0>0?k/k0*100:0;return'<div><div class="note" style="margin:0">'+n+': E<sub>k</sub> = '+f3(k)+' J</div><div class="bar" style="width:'+w.toFixed(1)+'%;background:'+(i?'var(--ok)':'var(--ac)')+'"></div></div>'}).join('');
+ $('cmp').innerHTML=['el','in','pi'].map(t=>{const ee=E(t),q=after(p,ee),kk=ke(p.m1,q.v1)+ke(p.m2,q.v2);const lost=ok&&k0>0?(k0-kk)/k0*100:0;return'<tr class="'+(t==type?'cur':'')+'"><td>'+NAMES[t]+'</td><td>'+ee.toFixed(2)+'</td><td>'+f3(ok?q.v1:p.u1)+'</td><td>'+f3(ok?q.v2:p.u2)+'</td><td>'+f3(p.m1*(ok?q.v1:p.u1)+p.m2*(ok?q.v2:p.u2))+'</td><td>'+f3(ok?kk:k0)+'</td><td>'+lost.toFixed(1)+'%</td></tr>'}).join('');
+ return{a,e,k0,k1,ok,pct}
+}
+function reset(){const p=P();st={x1:0.5,x2:2.5,v1:p.u1,v2:p.u2,hit:false,run:false,a:null};$('go').textContent='Run collision';tables();msg();draw()}
+function msg(){const r=tables(),p=P();let t;
+ if(!r.ok)t='A is not catching up with B, so they will not collide. Make u<sub>A</sub> greater than u<sub>B</sub>.';
+ else if(!st.hit)t='Before: total momentum '+f3(p.m1*p.u1+p.m2*p.u2)+' kg·m/s, total E<sub>k</sub> '+f3(r.k0)+' J. Press Run.';
+ else t=(type=='el'?'Elastic: momentum and kinetic energy are both conserved.':type=='in'?'Inelastic: momentum is conserved, but '+r.pct.toFixed(1)+'% of the kinetic energy became sound, heat and deformation.':'Perfectly inelastic: the trolleys stick together (v<sub>A</sub> = v<sub>B</sub>), and '+r.pct.toFixed(1)+'% of the kinetic energy is lost.');
+ $('msg').innerHTML=t}
+$('go').onclick=()=>{reset();st.run=true;$('go').textContent='Run again'};
+$('rs').onclick=reset;
+function arrow(x,y,v,col,lbl){if(Math.abs(v)<.005)return;const l=Math.min(120,Math.abs(v)*40)*Math.sign(v);ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+l,y);ctx.stroke();const s=Math.sign(l);ctx.beginPath();ctx.moveTo(x+l,y);ctx.lineTo(x+l-8*s,y-5);ctx.lineTo(x+l-8*s,y+5);ctx.fill();ctx.font='600 12px system-ui';ctx.textAlign='center';ctx.fillText(lbl+' = '+f3(v)+' m/s',x+l/2,y-9)}
+function cart(x,m,col,lbl){const ty=170,w=W*PX,px=X(x),h=40+m*8;ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(px,ty-h-8,w,h,5);ctx.fill();ctx.fillStyle='#fff';ctx.font='600 12px system-ui';ctx.textAlign='center';ctx.fillText(lbl+'  '+m.toFixed(1)+' kg',px+w/2,ty-h/2-4);ctx.fillStyle='#1b1b1b';[.22,.78].forEach(k=>{ctx.beginPath();ctx.arc(px+w*k,ty-5,6,0,7);ctx.fill()})}
+function draw(){const p=P();ctx.clearRect(0,0,900,230);ctx.fillStyle=css('--cv');ctx.fillRect(0,0,900,230);ctx.fillStyle=css('--track');ctx.fillRect(20,170,860,6);
+ ctx.fillStyle=css('--mut');ctx.font='10px system-ui';ctx.textAlign='center';for(let i=0;i<=TR;i++){ctx.fillRect(X(i),176,1,6);ctx.fillText(i+' m',X(i),194)}
+ cart(st.x1,p.m1,css('--ac'),'A');cart(st.x2,p.m2,css('--b'),'B');
+ if(st.hit&&type=='pi'){ctx.strokeStyle=css('--bad');ctx.lineWidth=2;ctx.setLineDash([3,3]);ctx.strokeRect(X(st.x1)-3,170-80,W*PX*2+6,76);ctx.setLineDash([])}
+ arrow(X(st.x1)+W*PX/2,28,st.v1,css('--ac'),'v'+(st.hit?'A':'A'));arrow(X(st.x2)+W*PX/2,58,st.v2,css('--b'),'vB');
+ ctx.fillStyle=css('--mut');ctx.font='12px system-ui';ctx.textAlign='left';ctx.fillText(st.hit?'after collision':'before collision',16,218)}
+function loop(ts){const dt=Math.min(.05,(ts-last)/1000)*(+$('sp').value);last=ts;
+ if(st&&st.run){const p=P();
+  if(!st.hit){if(st.x1+W>=st.x2&&st.v1>st.v2){const e=E(type),a=after(p,e);st.v1=a.v1;st.v2=a.v2;st.hit=true;if(type=='pi'||e===0)st.x2=st.x1+W;msg()}}
+  else if(type=='pi'){st.x2=st.x1+W}
+  const n1=st.x1+st.v1*dt,n2=st.x2+st.v2*dt;
+  if(n1>=0&&n2+W<=TR&&n2>=0&&n1+W<=TR){st.x1=n1;st.x2=type=='pi'&&st.hit?n1+W:n2}else if(st.hit)st.run=false;
+  if(st.hit===false&&st.v1<=st.v2&&(st.x1<0||st.x2+W>TR))st.run=false;
+  draw()}
+ requestAnimationFrame(loop)}
+upd();reset();requestAnimationFrame(loop);
+</script></body></html>

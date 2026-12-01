@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Uniform circular motion and centripetal force</title>
+<style>
+:root{
+  --bg:#eef2f1;--panel:#fbfcfb;--ink:#1d2b36;--muted:#5b6b75;--vel:#1f6fd1;--force:#d6336c;--line:#b9c6cc;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#14191d;--panel:#1c2328;--ink:#e6eef0;--muted:#93a4ad;--vel:#5fa8ff;--force:#ff6b9a;--line:#35444d;}}
+:root[data-theme="dark"]{--bg:#14191d;--panel:#1c2328;--ink:#e6eef0;--muted:#93a4ad;--vel:#5fa8ff;--force:#ff6b9a;--line:#35444d;}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Avenir Next","Segoe UI",system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:20px 16px 32px}
+h1{font-size:1.5rem;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0 0 16px;max-width:60ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:16px}
+@media (max-width:760px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+canvas{width:100%;aspect-ratio:1/1;display:block;border-radius:6px}
+label{display:flex;justify-content:space-between;font-weight:600;font-size:.95rem;margin-top:10px}
+label output{font-variant-numeric:tabular-nums;color:var(--muted);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--vel)}
+.checks{display:flex;gap:16px;flex-wrap:wrap;margin:12px 0}
+.checks label{margin:0;font-weight:500;gap:6px;justify-content:flex-start;align-items:center}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+button,select{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--vel)}
+button.primary{background:var(--force);border-color:var(--force);color:#fff;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--vel);outline-offset:2px}
+.read{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:0}
+.read div{border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.read dt{font-size:.8rem;color:var(--muted)}
+.read dd{margin:0;font-size:1.15rem;font-weight:700;font-variant-numeric:tabular-nums}
+.read .hl dd{color:var(--force)}
+.formula{margin:14px 0 0;color:var(--muted);font-size:.92rem}
+.formula b{color:var(--ink)}
+.hint{margin:10px 0 0;font-size:.85rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Uniform circular motion and centripetal force</h1>
+  <p class="sub">A ball on a string moves at constant speed in a circle. Change the mass, radius and speed, then cut the string to see what happens without the force.</p>
+  <div class="grid">
+    <div class="panel"><canvas id="cv" aria-label="Ball moving in a circle on a string"></canvas></div>
+    <div class="panel">
+      <label for="m">Mass <output id="mo"></output></label>
+      <input id="m" type="range" min="0.1" max="5" step="0.1" value="1">
+      <label for="r">Radius <output id="ro"></output></label>
+      <input id="r" type="range" min="0.5" max="5" step="0.1" value="3">
+      <label for="v">Speed <output id="vo"></output></label>
+      <input id="v" type="range" min="0.5" max="10" step="0.1" value="4">
+      <div class="checks">
+        <label><input id="sv" type="checkbox" checked><span class="sw" style="background:var(--vel)"></span>Velocity</label>
+        <label><input id="sf" type="checkbox" checked><span class="sw" style="background:var(--force)"></span>Centripetal force</label>
+      </div>
+      <div class="btns">
+        <button id="cut" class="primary">Cut the string</button>
+        <button id="reset">Reset</button>
+        <button id="pause">Pause</button>
+        <select id="slow" aria-label="Playback speed"><option value="1">Normal speed</option><option value="0.5">Half speed</option><option value="0.2">Slow motion</option></select>
+      </div>
+      <dl class="read">
+        <div><dt>Angular speed ω</dt><dd id="w"></dd></div>
+        <div><dt>Period T</dt><dd id="T"></dd></div>
+        <div><dt>Centripetal acceleration</dt><dd id="a"></dd></div>
+        <div class="hl"><dt>Centripetal force</dt><dd id="F"></dd></div>
+      </dl>
+      <p class="formula"><b>F = m v² / r = m ω² r</b><br>ω = v / r, T = 2πr / v, a = v² / r</p>
+      <p class="hint">Arrow lengths are scaled for visibility. Force arrows grow with the square root of F.</p>
+    </div>
+  </div>
+</main>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var cv=$('cv'),ctx=cv.getContext('2d');
+  var S={theta:0,released:false,x:0,y:0,vx:0,vy:0,trail:[],paused:false};
+  var MAXR=5.6;
+  function P(){return {m:+$('m').value,r:+$('r').value,v:+$('v').value};}
+  function size(){
+    var d=window.devicePixelRatio||1,w=cv.clientWidth;
+    cv.width=Math.round(w*d);cv.height=Math.round(w*d);
+  }
+  function readouts(){
+    var p=P(),w=p.v/p.r,T=2*Math.PI*p.r/p.v,a=p.v*p.v/p.r,F=p.m*a;
+    $('mo').textContent=p.m.toFixed(1)+' kg';
+    $('ro').textContent=p.r.toFixed(1)+' m';
+    $('vo').textContent=p.v.toFixed(1)+' m/s';
+    $('w').textContent=w.toFixed(2)+' rad/s';
+    $('T').textContent=T.toFixed(2)+' s';
+    $('a').textContent=S.released?'0 m/s²':a.toFixed(2)+' m/s²';
+    $('F').textContent=S.released?'0 N':F.toFixed(2)+' N';
+  }
+  function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+  function arrow(x0,y0,x1,y1,col,lw){
+    var a=Math.atan2(y1-y0,x1-x0),h=9*(window.devicePixelRatio||1);
+    ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=lw;
+    ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x1,y1);
+    ctx.lineTo(x1-h*Math.cos(a-.4),y1-h*Math.sin(a-.4));
+    ctx.lineTo(x1-h*Math.cos(a+.4),y1-h*Math.sin(a+.4));ctx.closePath();ctx.fill();
+  }
+  function draw(){
+    var p=P(),d=window.devicePixelRatio||1,W=cv.width,c=W/2,s=(W/2)/MAXR;
+    ctx.clearRect(0,0,W,W);
+    var ink=css('--ink'),line=css('--line'),vel=css('--vel'),frc=css('--force'),panel=css('--panel');
+    ctx.fillStyle=panel;ctx.fillRect(0,0,W,W);
+    ctx.strokeStyle=line;ctx.lineWidth=1*d;ctx.beginPath();ctx.moveTo(c,0);ctx.lineTo(c,W);ctx.moveTo(0,c);ctx.lineTo(W,c);ctx.stroke();
+    ctx.setLineDash([6*d,6*d]);ctx.beginPath();ctx.arc(c,c,p.r*s,0,7);ctx.stroke();ctx.setLineDash([]);
+    var x,y,vx,vy;
+    if(S.released){x=S.x;y=S.y;vx=S.vx;vy=S.vy;
+      ctx.strokeStyle=vel;ctx.globalAlpha=.45;ctx.lineWidth=2*d;ctx.beginPath();
+      S.trail.forEach(function(q,i){var px=c+q[0]*s,py=c-q[1]*s;i?ctx.lineTo(px,py):ctx.moveTo(px,py);});
+      ctx.stroke();ctx.globalAlpha=1;
+    }else{x=p.r*Math.cos(S.theta);y=p.r*Math.sin(S.theta);vx=-p.v*Math.sin(S.theta);vy=p.v*Math.cos(S.theta);}
+    var bx=c+x*s,by=c-y*s,br=(7+3*Math.sqrt(p.m))*d;
+    if(!S.released){ctx.strokeStyle=ink;ctx.lineWidth=2*d;ctx.beginPath();ctx.moveTo(c,c);ctx.lineTo(bx,by);ctx.stroke();}
+    ctx.fillStyle=ink;ctx.beginPath();ctx.arc(c,c,4*d,0,7);ctx.fill();
+    if($('sv').checked){
+      var L=Math.min(70,7*p.v)*d,ux=vx/p.v,uy=-vy/p.v;
+      arrow(bx,by,bx+ux*L,by+uy*L,vel,3*d);
+    }
+    if($('sf').checked&&!S.released){
+      var F=p.m*p.v*p.v/p.r,Lf=Math.min(p.r*s-br-6*d,14*Math.sqrt(F)*d);
+      Lf=Math.max(Lf,6*d);
+      var dx=-x/p.r,dy=y/p.r;
+      arrow(bx,by,bx+dx*Lf,by+dy*Lf,frc,3*d);
+    }
+    ctx.fillStyle=ink;ctx.beginPath();ctx.arc(bx,by,br,0,7);ctx.fill();
+  }
+  var last=0;
+  function frame(t){
+    var dt=Math.min(.033,(t-last)/1000||0);last=t;
+    if(!S.paused){
+      dt*=+$('slow').value;var p=P();
+      if(!S.released){S.theta+=p.v/p.r*dt;}
+      else if(Math.abs(S.x)<30&&Math.abs(S.y)<30){
+        S.x+=S.vx*dt;S.y+=S.vy*dt;S.trail.push([S.x,S.y]);
+      }
+    }
+    draw();requestAnimationFrame(frame);
+  }
+  $('cut').onclick=function(){
+    if(S.released)return;var p=P();
+    S.x=p.r*Math.cos(S.theta);S.y=p.r*Math.sin(S.theta);
+    S.vx=-p.v*Math.sin(S.theta);S.vy=p.v*Math.cos(S.theta);
+    S.trail=[[S.x,S.y]];S.released=true;readouts();
+  };
+  $('reset').onclick=function(){S.released=false;S.theta=0;S.trail=[];readouts();};
+  $('pause').onclick=function(){S.paused=!S.paused;this.textContent=S.paused?'Play':'Pause';};
+  ['m','r','v'].forEach(function(i){$(i).addEventListener('input',readouts);});
+  window.addEventListener('resize',size);
+  size();readouts();requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
