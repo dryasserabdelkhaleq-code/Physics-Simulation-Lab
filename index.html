@@ -1,1 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101b35">
+<title>Physics Simulation Lab | Dr. Yasser</title>
 
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #101b35;
+  color: white;
+}
+
+header {
+  text-align: center;
+  padding: 45px 20px;
+  background: linear-gradient(135deg,#142b52,#176b87);
+}
+
+header h1 {
+  font-size: 32px;
+  margin: 0 0 12px;
+}
+
+header p {
+  color: #d5e9f5;
+  margin: 0;
+}
+
+.container {
+  max-width: 1100px;
+  margin: auto;
+  padding: 30px 18px;
+}
+
+.section-title {
+  margin: 25px 0 18px;
+  color: #62d5e9;
+  font-size: 22px;
+}
+
+.search {
+  width: 100%;
+  padding: 15px;
+  border: 1px solid #405675;
+  border-radius: 10px;
+  background: #1b2c49;
+  color: white;
+  font-size: 16px;
+  margin-bottom: 25px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(240px,1fr));
+  gap: 17px;
+}
+
+.card {
+  background: #1b2c49;
+  border: 1px solid #344c6d;
+  padding: 22px;
+  border-radius: 14px;
+  transition: 0.2s;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  border-color: #62d5e9;
+}
+
+.card h3 {
+  margin-top: 0;
+  color: #75dff0;
+  font-size: 18px;
+}
+
+.card p {
+  color: #c1cede;
+  font-size: 14px;
+  min-height: 35px;
+}
+
+.card a {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  background: #087f9b;
+  color: white;
+  padding: 12px;
+  border-radius: 8px;
+  margin-top: 15px;
+}
+
+.card a:hover {
+  background: #0ba5c6;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #aabbd0;
+  font-size: 13px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>⚛ Physics Simulation Lab</h1>
+  <p>Interactive Physics Experiments</p>
+  <p>Dr. Yasser | Egyptian Baccalaureate</p>
+</header>
+
+<div class="container">
+
+  <input
+    class="search"
+    type="text"
+    id="search"
+    placeholder="Search for an experiment..."
+    oninput="filterExperiments()"
+  >
+
+  <h2 class="section-title">Mechanics Laboratory</h2>
+
+  <div class="grid" id="experiments">
+
+    <div class="card">
+      <h3>Circular Motion</h3>
+      <p>Explore the physics of circular motion.</p>
+      <a href="L10%20.%20Circular-motion.html">Open Experiment</a>
+    </div>
+
+    <div class="card">
+      <h3>Release from Circular Motion</h3>
+      <p>Study the motion of an object released from a circular path.</p>
+      <a href="L10%20.%20Release%20from%20Circular%20Motion%20Lab.html">Open Experiment</a>
+    </div>
+
+    <div class="card">
+      <h3>Bucket of Water – Vertical Circle</h3>
+      <p>Explore vertical circular motion using a bucket of water.</p>
+      <a href="L11.%20bucket_of_water_vertical_circle.html">Open Experiment</a>
+    </div>
+
+    <div class="card">
+      <h3>Vertical Circle Experiment</h3>
+      <p>Investigate the dynamics of vertical circular motion.</p>
+      <a href="L11.%20bucket_vertical_circle_experiment.html">Open Experiment</a>
+    </div>
+
+    <div class="card">
+      <h3>Impulse–Momentum Theorem</h3>
+      <p>Explore the relationship between impulse and momentum.</p>
+      <a href="#" >Link to be completed</a>
+    </div>
+
+    <div class="card">
+      <h3>Recoil When Two Students Push Apart</h3>
+      <p>Investigate conservation of momentum.</p>
+      <a href="#">Link to be completed</a>
+    </div>
+
+    <div class="card">
+      <h3>Collision Types</h3>
+      <p>Explore different types of collisions.</p>
+      <a href="L9%20.%20Collision%20Types%20Lab.html">Open Experiment</a>
+    </div>
+
+    <div class="card">
+      <h3>Inelastic Collision</h3>
+      <p>Study momentum conservation in inelastic collisions.</p>
+      <a href="L9%20.%20Inelastic%20Collision%20Lab.html">Open Experiment</a>
+    </div>
+
+    <div class="card">
+      <h3>Restitution and Materials</h3>
+      <p>Explore the coefficient of restitution and material properties.</p>
+      <a href="L9%20.%20Restitution%20and%20Materials%20Lab.html">Open Experiment</a>
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  Physics Simulation Lab © 2026
+  <br>
+  Designed for Physics Education | Dr. Yasser
+</footer>
+
+<script>
+function filterExperiments() {
+  const query = document.getElementById("search").value.toLowerCase();
+
+  document.querySelectorAll(".card").forEach(card => {
+    card.style.display =
+      card.innerText.toLowerCase().includes(query) ? "" : "none";
+  });
+}
+</script>
+
+</body>
+</html>
