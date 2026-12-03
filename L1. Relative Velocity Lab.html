@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Relative velocity: a boat crossing a river</title>
+<style>
+:root{--bg:#f3f6fa;--card:#fff;--tx:#17212e;--mut:#5a6878;--bd:#d5dde8;--ac:#1d63c4;--b:#d9731f;--ok:#17814a;--bad:#c23b3b;--track:#b9c3d0;--cv:#e9f0f8;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f151d;--card:#171f2a;--tx:#e6ecf3;--mut:#9aa8b8;--bd:#2b3646;--ac:#6aa6ff;--b:#f0974d;--ok:#4cc58a;--bad:#ef7a7a;--track:#3a4757;--cv:#111a25;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f151d;--card:#171f2a;--tx:#e6ecf3;--mut:#9aa8b8;--bd:#2b3646;--ac:#6aa6ff;--b:#f0974d;--ok:#4cc58a;--bad:#ef7a7a;--track:#3a4757;--cv:#111a25;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:16px}
+h1{font:600 22px/1.2 Georgia,serif;margin:4px 0 2px}
+h2{font:600 16px/1.3 Georgia,serif;margin:0 0 8px}
+.sub,.note{color:var(--mut);font-size:13px;margin:0 0 12px}
+section{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px;margin-bottom:14px}
+canvas{width:100%;height:auto;display:block;border-radius:8px;background:var(--cv)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px 18px}
+label{display:block;font-size:13px;color:var(--mut)}
+label b{color:var(--tx)}
+input[type=range]{width:100%}
+select,button{font:inherit;border-radius:7px;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:7px 12px;cursor:pointer}
+button.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.seg button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{border:1px solid var(--bd);padding:6px 9px;text-align:center}
+th{background:var(--cv);font-weight:600}
+tr.cur td{background:var(--cv);font-weight:600}
+.bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:10px}
+.bar{height:12px;border-radius:6px;margin:3px 0}
+.msg{margin-top:8px;font-size:14px}
+</style><style id="qacss">.qa{max-width:1100px;margin:18px auto;padding:0 14px}.qa details{background:#fff;border:1px solid #d5dde8;border-radius:12px;padding:0;overflow:hidden;font-family:system-ui,Segoe UI,Arial,sans-serif;color:#17212e}.qa summary{cursor:pointer;padding:14px 18px;font-weight:700;font-size:17px;background:#0a1f44;color:#f5c518;list-style:none}.qa summary::-webkit-details-marker{display:none}.qa summary:before{content:"\25B8  "}.qa details[open] summary:before{content:"\25BE  "}.qa .qi{padding:14px 18px;border-top:1px solid #e3e9f1}.qa .q{margin:0 0 8px;line-height:1.5}.qa .a{margin:0;padding:10px 14px;background:#eef4fc;border-left:4px solid #f5c518;border-radius:6px;line-height:1.6}.qa .hd{padding:10px 18px;color:#5a6878;font-size:13px}@media(prefers-color-scheme:dark){.qa details{background:#171f2a;color:#e6ecf3;border-color:#2b3646}.qa .a{background:#0f2a55}.qa .qi{border-color:#2b3646}.qa .hd{color:#9aa8b8}}</style></head>
+<body><main>
+<p class="note"><a href="index.html" style="color:var(--ac)">&larr; Physics Simulation Lab</a></p>
+<h1>Relative velocity: a boat crossing a river</h1>
+<p class="sub">Steer a boat across a river with a current. The velocity of the boat relative to the ground is the vector sum of its velocity in the water and the velocity of the water.</p>
+
+<section>
+<h2>Controls</h2>
+<div class="grid">
+<label>Boat speed in still water: <b id="o_vb"></b> m/s<input id="vb" type="range" min="1" max="10" step="0.5" value="4"></label><label>River current speed: <b id="o_vr"></b> m/s<input id="vr" type="range" min="0" max="6" step="0.5" value="2"></label><label>Heading (0 = straight across, + = upstream): <b id="o_th"></b> &deg;<input id="th" type="range" min="-60" max="60" step="5" value="0"></label><label>River width: <b id="o_w"></b> m<input id="w" type="range" min="50" max="200" step="10" value="100"></label>
+</div>
+<div class="row"><button class="pri" id="go">Run</button><button id="rs">Reset</button>
+<label style="display:flex;gap:6px;align-items:center">Playback
+<select id="sp"><option value="1">Normal</option><option value="0.4" selected>Slow</option><option value="0.15">Very slow</option></select></label></div>
+</section>
+
+<section>
+<canvas id="cv" width="900" height="420" aria-label="Relative velocity: a boat crossing a river animation"></canvas>
+<div class="msg" id="msg"></div>
+</section>
+
+<section>
+<h2>Data table</h2>
+<div class="row" style="margin:0 0 10px"><button id="rec">Record in table</button><button id="clr">Clear table</button></div>
+<div class="scroll"><table>
+<thead><tr><th>Trial</th><th>Boat speed (m/s)</th><th>Current (m/s)</th><th>Heading (&deg;)</th><th>v across (m/s)</th><th>v downstream (m/s)</th><th>Resultant (m/s)</th><th>Time (s)</th><th>Drift (m)</th></tr></thead>
+<tbody id="tb"></tbody></table></div>
+<p class="note" style="margin-top:10px">v(boat/ground) = v(boat/water) + v(water/ground). Aim a little upstream to cancel the drift. Find the heading that gives zero drift.</p>
+</section>
+<section class="qa" id="qa"><details><summary>Check your answers &middot; Lesson 1-1 exercise questions</summary><div class="hd">Questions from the textbook for this lesson, with worked answers (g = 9.8 m/s&sup2; unless stated). Try them first, then open each answer.</div><div class="qi"><p class="q"><b>Q1 (a)</b> A boat moves at 2.0 m/s in still water, heading straight across a river whose current is 1.5 m/s. Find the velocity of the boat relative to the bank.</p><p class="a"><b>Answer.</b> Components: 2.0 m/s across, 1.5 m/s downstream.<br>v = &radic;(2.0&sup2; + 1.5&sup2;) = &radic;6.25 = <b>2.5 m/s</b>.<br>Angle from the heading: &theta; = tan<sup>&minus;1</sup>(1.5/2.0) = <b>36.9&deg;</b> downstream.</p></div><div class="qi"><p class="q"><b>Q1 (b)</b> A plane climbs at a constant 50 m/s at 30&deg; above the horizontal. Find the height it gains in 10 s.</p><p class="a"><b>Answer.</b> Vertical component = 50 sin30&deg; = 25 m/s.<br>Height = 25 &times; 10 = <b>250 m</b>.</p></div><div class="qi"><p class="q"><b>Q1 (c)</b> A passenger in train A, moving horizontally at 10 m/s, sees the rain fall at 45&deg; to the vertical. (i) Find the speed of the raindrops. (ii) A passenger in train B sees the rain fall at 60&deg; to the vertical. Find the speed of train B.</p><p class="a"><b>Answer.</b> The rain falls vertically relative to the ground (speed u).<br>(i) tan45&deg; = 10/u, so u = <b>10 m/s</b>.<br>(ii) tan60&deg; = v<sub>B</sub>/10, so v<sub>B</sub> = 10 tan60&deg; = <b>17.3 m/s</b>.</p></div><div class="qi"><p class="q"><b>Q1 (d)</b> Car A moves east at 20 m/s and car B moves north at 20 m/s. Find the magnitude and direction of the velocity of B relative to A.</p><p class="a"><b>Answer.</b> v<sub>BA</sub> = v<sub>B</sub> &minus; v<sub>A</sub> = 20 m/s north + 20 m/s west.<br>Magnitude = &radic;(20&sup2; + 20&sup2;) = <b>28.3 m/s</b>, direction <b>north-west</b> (45&deg; west of north).</p></div><div class="qi"><p class="q"><b>Exam style.</b> A river flows at 1.2 m/s parallel to its banks. A swimmer swims at 0.9 m/s in still water, straight across the river. Find the swimmer's speed relative to the bank.</p><p class="a"><b>Answer.</b> v = &radic;(1.2&sup2; + 0.9&sup2;) = &radic;2.25 = <b>1.5 m/s</b>.</p></div></details></section>
+</main>
+<script>
+function dec(t){const e=document.createElement('textarea');e.innerHTML=String(t);return e.value}
+const $=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d'),css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const CW=900,CH=420;
+let rows=[],last=0,st={t:0,run:false};
+function arrow(x1,y1,x2,y2,col,w){const dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy);if(l<2)return;const a=Math.atan2(dy,dx);ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=w||2.5;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-9*Math.cos(a-.4),y2-9*Math.sin(a-.4));ctx.lineTo(x2-9*Math.cos(a+.4),y2-9*Math.sin(a+.4));ctx.closePath();ctx.fill()}
+function label(t,x,y,col,al,f){t=dec(t);ctx.fillStyle=col||css('--mut');ctx.font=f||'12px system-ui';ctx.textAlign=al||'left';ctx.fillText(t,x,y)}
+function clear(){ctx.clearRect(0,0,CW,CH);ctx.fillStyle=css('--cv');ctx.fillRect(0,0,CW,CH)}
+function renderTable(){$('tb').innerHTML=rows.map((r,i)=>'<tr><td>'+(i+1)+'</td>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')||'<tr><td colspan="99" style="color:var(--mut)">No trials recorded yet. Run the experiment and press "Record in table".</td></tr>'}
+$('clr').onclick=()=>{rows=[];renderTable()};
+const SL=[['vb',1],['vr',1],['th',0],['w',0]];
+function readout(){SL.forEach(([i,d])=>$('o_'+i).textContent=(+$(i).value).toFixed(d))}
+SL.forEach(([i])=>$(i).oninput=()=>{readout();reset()});
+function loop(ts){const dt=Math.min(.05,(ts-last)/1000)*(+$('sp').value);last=ts;if(st.run){st.t+=dt;if(st.t>=st.T){st.t=st.T;st.run=false;done()}draw()}else if(typeof idle==='function')idle(dt);requestAnimationFrame(loop)}
+$('go').onclick=()=>{reset();st.run=true;$('go').textContent='Run again'};
+$('rs').onclick=reset;
+
+const P=()=>{const vb=+$('vb').value,vr=+$('vr').value,th=+$('th').value*Math.PI/180,w=+$('w').value;const vx=vr-vb*Math.sin(th),vy=vb*Math.cos(th);return{vb,vr,th,w,vx,vy,v:Math.hypot(vx,vy),T:w/vy,drift:vx*w/vy}};
+function reset(){const p=P();st={t:0,run:false,T:p.T};$('go').textContent='Run';readout();msg();draw()}
+function msg(){const p=P();$('msg').innerHTML='Resultant velocity of the boat relative to the ground: <b>'+p.v.toFixed(2)+' m/s</b>. Crossing time = width / (across component) = <b>'+p.T.toFixed(1)+' s</b>. Drift downstream = <b>'+p.drift.toFixed(1)+' m</b>.'}
+function done(){msg()}
+function draw(){const p=P();clear();const top=50,bot=CH-40,S=Math.min((bot-top)/p.w,330/Math.max(Math.abs(p.drift),1)),H=p.w*S,x0=CW/2-p.drift*S/2*0;
+ const y0=bot,y1=bot-H;ctx.fillStyle='#bcd7ee';ctx.fillRect(0,y1,CW,H);ctx.fillStyle=css('--track');ctx.fillRect(0,y0,CW,40);ctx.fillRect(0,0,CW,y1);
+ ctx.strokeStyle=css('--mut');ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x0,y1);ctx.stroke();ctx.setLineDash([]);
+ for(let i=0;i<6;i++)arrow(80+i*140,y1+H/2-0*S,80+i*140+p.vr*14,y1+H/2,'rgba(40,110,190,.45)',2);
+ const t=st.t,bx=x0+p.vx*t*S,by=y0-p.vy*t*S;
+ ctx.strokeStyle=css('--ac');ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(bx,by);ctx.stroke();
+ ctx.strokeStyle=css('--bad');ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x0+p.drift*S,y1);ctx.stroke();ctx.setLineDash([]);
+ ctx.save();ctx.translate(bx,by);ctx.rotate(Math.atan2(p.vx,p.vy));ctx.fillStyle=css('--b');ctx.beginPath();ctx.moveTo(0,-16);ctx.lineTo(8,10);ctx.lineTo(-8,10);ctx.closePath();ctx.fill();ctx.restore();
+ arrow(bx,by,bx+p.vx*14,by,css('--bad'),2);arrow(bx,by,bx,by-p.vy*14,css('--ok'),2);arrow(bx,by,bx+p.vx*14,by-p.vy*14,css('--ac'),3);
+ label('v current (blue arrows)',12,20,css('--mut'));label('green: boat across the river   red: carried downstream   blue: resultant',12,38,css('--mut'));label('start',x0-12,y0+28,css('--mut'));label('t = '+t.toFixed(1)+' s',CW-12,y0+28,css('--tx'),'right')}
+$('rec').onclick=()=>{const p=P();rows.push([p.vb.toFixed(1),p.vr.toFixed(1),(p.th*180/Math.PI).toFixed(0),p.vy.toFixed(2),p.vx.toFixed(2),p.v.toFixed(2),p.T.toFixed(1),p.drift.toFixed(1)]);renderTable()};
+reset();requestAnimationFrame(loop);
+renderTable();
+</script></body></html>
