@@ -3,211 +3,85 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#101b35">
+<meta name="theme-color" content="#0a1f44">
+<link rel="icon" type="image/png" href="favicon.png">
 <title>Physics Simulation Lab | Dr. Yasser</title>
-
 <style>
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #101b35;
-  color: white;
-}
-
-header {
-  text-align: center;
-  padding: 45px 20px;
-  background: linear-gradient(135deg,#142b52,#176b87);
-}
-
-header h1 {
-  font-size: 32px;
-  margin: 0 0 12px;
-}
-
-header p {
-  color: #d5e9f5;
-  margin: 0;
-}
-
-.container {
-  max-width: 1100px;
-  margin: auto;
-  padding: 30px 18px;
-}
-
-.section-title {
-  margin: 25px 0 18px;
-  color: #62d5e9;
-  font-size: 22px;
-}
-
-.search {
-  width: 100%;
-  padding: 15px;
-  border: 1px solid #405675;
-  border-radius: 10px;
-  background: #1b2c49;
-  color: white;
-  font-size: 16px;
-  margin-bottom: 25px;
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit,minmax(240px,1fr));
-  gap: 17px;
-}
-
-.card {
-  background: #1b2c49;
-  border: 1px solid #344c6d;
-  padding: 22px;
-  border-radius: 14px;
-  transition: 0.2s;
-}
-
-.card:hover {
-  transform: translateY(-4px);
-  border-color: #62d5e9;
-}
-
-.card h3 {
-  margin-top: 0;
-  color: #75dff0;
-  font-size: 18px;
-}
-
-.card p {
-  color: #c1cede;
-  font-size: 14px;
-  min-height: 35px;
-}
-
-.card a {
-  display: block;
-  text-align: center;
-  text-decoration: none;
-  background: #087f9b;
-  color: white;
-  padding: 12px;
-  border-radius: 8px;
-  margin-top: 15px;
-}
-
-.card a:hover {
-  background: #0ba5c6;
-}
-
-footer {
-  text-align: center;
-  padding: 25px;
-  color: #aabbd0;
-  font-size: 13px;
-}
-
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#08162f;color:#fff;line-height:1.5}
+header{text-align:center;padding:42px 20px 36px;background:radial-gradient(circle at 20% 0%,#1a3f7a 0,transparent 55%),linear-gradient(135deg,#0a1f44,#12346b)}
+.logo{display:block;margin:0 auto 14px;width:150px;height:150px;border-radius:50%;box-shadow:0 6px 24px rgba(0,0,0,.45)}
+header h1{font-size:34px;margin:0 0 8px;letter-spacing:.3px}
+header p{margin:2px 0;color:#dbe6f7}
+.container{max-width:1100px;margin:auto;padding:26px 18px 10px}
+.search{width:100%;padding:14px 16px;border:1px solid #35568f;border-radius:12px;background:#0f2a55;color:#fff;font-size:16px;margin-bottom:10px}
+.search:focus{outline:2px solid #f5c518}
+.section-title{margin:28px 0 16px;color:#f5c518;font-size:21px;border-bottom:1px solid #24427a;padding-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.card{background:#0f2a55;border:1px solid #2a4a80;padding:20px;border-radius:14px;transition:.2s;display:flex;flex-direction:column;position:relative}
+.card:hover{transform:translateY(-4px);border-color:#f5c518;box-shadow:0 8px 22px rgba(0,0,0,.3)}
+.tag{display:inline-block;font-size:12px;color:#08162f;background:#f5c518;border-radius:20px;padding:1px 10px;margin-bottom:10px;font-weight:600;align-self:flex-start}
+.new{position:absolute;top:14px;right:14px;background:#fff;color:#0a1f44;font-size:11px;font-weight:700;border-radius:6px;padding:2px 8px}
+.card h3{margin:0 0 8px;color:#ffd84d;font-size:18px}
+.card p{color:#c1cede;font-size:14px;margin:0 0 14px;flex:1}
+.card a{display:block;text-align:center;text-decoration:none;background:#1a4a94;color:#fff;border:1px solid #f5c51855;padding:11px;border-radius:8px}
+.card a:hover,.card a:focus{background:#f5c518;color:#08162f}
+.empty{display:none;text-align:center;color:#aabbd0;padding:30px}
+footer{text-align:center;padding:28px;color:#aabbd0;font-size:13px}
 </style>
 </head>
-
 <body>
-
 <header>
-  <h1>⚛ Physics Simulation Lab</h1>
+  <img class="logo" src="logo.png" alt="Dr. Yasser logo" onerror="this.style.display='none'">
+  <h1>&#9883; Physics Simulation Lab</h1>
   <p>Interactive Physics Experiments</p>
-  <p>Dr. Yasser | Egyptian Baccalaureate</p>
+  <p>Dr. Yasser | Physics | 2nd Year | Egyptian Baccalaureate</p>
 </header>
-
 <div class="container">
-
-  <input
-    class="search"
-    type="text"
-    id="search"
-    placeholder="Search for an experiment..."
-    oninput="filterExperiments()"
-  >
-
-  <h2 class="section-title">Mechanics Laboratory</h2>
-
-  <div class="grid" id="experiments">
-
-    <div class="card">
-      <h3>Circular Motion</h3>
-      <p>Explore the physics of circular motion.</p>
-      <a href="L10%20.%20Circular-motion.html">Open Experiment</a>
-    </div>
-
-    <div class="card">
-      <h3>Release from Circular Motion</h3>
-      <p>Study the motion of an object released from a circular path.</p>
-      <a href="L10%20.%20Release%20from%20Circular%20Motion%20Lab.html">Open Experiment</a>
-    </div>
-
-    <div class="card">
-      <h3>Bucket of Water – Vertical Circle</h3>
-      <p>Explore vertical circular motion using a bucket of water.</p>
-      <a href="L11.%20bucket_of_water_vertical_circle.html">Open Experiment</a>
-    </div>
-
-    <div class="card">
-      <h3>Vertical Circle Experiment</h3>
-      <p>Investigate the dynamics of vertical circular motion.</p>
-      <a href="L11.%20bucket_vertical_circle_experiment.html">Open Experiment</a>
-    </div>
-
-    <div class="card">
-      <h3>Impulse–Momentum Theorem</h3>
-      <p>Explore the relationship between impulse and momentum.</p>
-      <a href="#" >Link to be completed</a>
-    </div>
-
-    <div class="card">
-      <h3>Recoil When Two Students Push Apart</h3>
-      <p>Investigate conservation of momentum.</p>
-      <a href="#">Link to be completed</a>
-    </div>
-
-    <div class="card">
-      <h3>Collision Types</h3>
-      <p>Explore different types of collisions.</p>
-      <a href="L9%20.%20Collision%20Types%20Lab.html">Open Experiment</a>
-    </div>
-
-    <div class="card">
-      <h3>Inelastic Collision</h3>
-      <p>Study momentum conservation in inelastic collisions.</p>
-      <a href="L9%20.%20Inelastic%20Collision%20Lab.html">Open Experiment</a>
-    </div>
-
-    <div class="card">
-      <h3>Restitution and Materials</h3>
-      <p>Explore the coefficient of restitution and material properties.</p>
-      <a href="L9%20.%20Restitution%20and%20Materials%20Lab.html">Open Experiment</a>
-    </div>
-
+  <input class="search" type="text" id="search" placeholder="Search for an experiment..." oninput="filterExperiments()">
+  <h2 class="section-title">Chapter 1 &middot; Mechanics (Forces and Motion)</h2>
+  <div class="grid">
+    <div class="card"><span class=new>NEW</span><span class="tag">Lesson 1-1</span><h3>Relative Velocity</h3><p>A boat crossing a river: add velocity vectors.</p><a href="L1.%20Relative%20Velocity%20Lab.html">Open Experiment</a></div>
+    <div class="card"><span class=new>NEW</span><span class="tag">Lesson 1-2</span><h3>Horizontal Projectile</h3><p>Compare a launched ball with a dropped ball.</p><a href="L2.%20Horizontal%20Projectile%20Lab.html">Open Experiment</a></div>
+    <div class="card"><span class=new>NEW</span><span class="tag">Lesson 1-3</span><h3>Projectile at an Angle</h3><p>Range, height and complementary angles.</p><a href="L3.%20Projectile%20at%20an%20Angle%20Lab.html">Open Experiment</a></div>
+    <div class="card"><span class=new>NEW</span><span class="tag">Lesson 1-4</span><h3>Torque</h3><p>Turn a wrench: force, distance and angle.</p><a href="L4.%20Torque%20Lab.html">Open Experiment</a></div>
+    <div class="card"><span class=new>NEW</span><span class="tag">Lesson 1-5</span><h3>Equilibrium of Forces</h3><p>Balance a beam and move the pivot.</p><a href="L5.%20Equilibrium%20of%20Forces%20Lab.html">Open Experiment</a></div>
+    <div class="card"><span class=new>NEW</span><span class="tag">Lesson 1-6</span><h3>Power and Efficiency</h3><p>A motor lifting a load.</p><a href="L6.%20Power%20and%20Efficiency%20Lab.html">Open Experiment</a></div>
+    <div class="card"><span class="tag">Lesson 1-7</span><h3>Impulse&ndash;Momentum Theorem</h3><p>Explore the relationship between impulse and momentum.</p><a href="L7.%20Testing%20the%20Impulse%E2%80%93Momentum%20Theorem%20%E2%80%94%20Lab.html">Open Experiment</a></div>
+    <div class="card"><span class="tag">Lesson 1-8</span><h3>Recoil When Two Students Push Apart</h3><p>Investigate conservation of momentum.</p><a href="L8.%20Recoil%20When%20Two%20Students%20Push%20Apart%20%E2%80%94%20Lab.html">Open Experiment</a></div>
+    <div class="card"><span class="tag">Lesson 1-9</span><h3>Collision Types</h3><p>Explore elastic and inelastic collisions.</p><a href="L9%20.%20Collision%20Types%20Lab.html">Open Experiment</a></div>
+    <div class="card"><span class="tag">Lesson 1-9</span><h3>Inelastic Collision</h3><p>Momentum conservation in inelastic collisions.</p><a href="L9%20.%20Inelastic%20Collision%20Lab.html">Open Experiment</a></div>
+    <div class="card"><span class="tag">Lesson 1-9</span><h3>Restitution and Materials</h3><p>The coefficient of restitution and material properties.</p><a href="L9.%20Restitution%20and%20Materials%20Lab.html">Open Experiment</a></div>
+    <div class="card"><span class="tag">Lesson 1-10</span><h3>Circular Motion</h3><p>Uniform circular motion and centripetal force.</p><a href="L10%20.%20Circular-motion.html">Open Experiment</a></div>
+    <div class="card"><span class="tag">Lesson 1-10</span><h3>Release from Circular Motion</h3><p>The motion of an object released from a circular path.</p><a href="L10%20.%20Release%20from%20Circular%20Motion%20Lab.html">Open Experiment</a></div>
+    <div class="card"><span class="tag">Lesson 1-11</span><h3>Bucket of Water &ndash; Vertical Circle</h3><p>Vertical circular motion using a bucket of water.</p><a href="L11.%20bucket_of_water_vertical_circle.html">Open Experiment</a></div>
+    <div class="card"><span class="tag">Lesson 1-11</span><h3>Vertical Circle Experiment</h3><p>The dynamics of vertical circular motion.</p><a href="L11.%20bucket_vertical_circle_experiment.html">Open Experiment</a></div>
+    <div class="card"><span class=new>NEW</span><span class="tag">Lesson 1-12</span><h3>Kepler's Laws</h3><p>Orbits, equal areas and T&sup2; / a&sup3;.</p><a href="L12.%20Kepler%20Laws%20Lab.html">Open Experiment</a></div>
   </div>
+  <h2 class="section-title">Chapter 2 &middot; Oscillations, Waves and Light</h2>
+  <div class="grid">
+    <div class="card"><span class=new>NEW</span><span class="tag">Lesson 2-1</span><h3>Simple Harmonic Motion</h3><p>Displacement, velocity and acceleration of an oscillator.</p><a href="L13.%20Simple%20Harmonic%20Motion%20Lab.html">Open Experiment</a></div>
+    <div class="card"><span class=new>NEW</span><span class="tag">Lesson 2-2</span><h3>Spring Pendulum</h3><p>Mass, spring constant and period; energy exchange.</p><a href="L14.%20Spring%20Pendulum%20Lab.html">Open Experiment</a></div>
+    <div class="card"><span class=new>NEW</span><span class="tag">Lesson 2-3</span><h3>Simple Pendulum</h3><p>Period, length and gravity.</p><a href="L15.%20Simple%20Pendulum%20Lab.html">Open Experiment</a></div>
+    <div class="card"><span class=new>NEW</span><span class="tag">Lesson 2-4</span><h3>Sinusoidal Waves</h3><p>Wavelength, frequency and wave speed.</p><a href="L16.%20Waves%20Lab.html">Open Experiment</a></div>
+    <div class="card"><span class=new>NEW</span><span class="tag">Lesson 2-5</span><h3>Standing Waves</h3><p>Nodes, antinodes and harmonics on a string.</p><a href="L17.%20Standing%20Waves%20Lab.html">Open Experiment</a></div>
+    <div class="card"><span class=new>NEW</span><span class="tag">Lesson 2-6</span><h3>Wave Interference</h3><p>Two sources, path difference and nodal lines.</p><a href="L18.%20Wave%20Interference%20Lab.html">Open Experiment</a></div>
+    <div class="card"><span class=new>NEW</span><span class="tag">Lesson 2-7</span><h3>Sound Interference</h3><p>Find the wavelength with a sliding tube.</p><a href="L19.%20Sound%20Interference%20Lab.html">Open Experiment</a></div>
+    <div class="card"><span class=new>NEW</span><span class="tag">Lesson 2-8</span><h3>Doppler Effect</h3><p>Moving source and moving observer.</p><a href="L20.%20Doppler%20Effect%20Lab.html">Open Experiment</a></div>
+    <div class="card"><span class=new>NEW</span><span class="tag">Lesson 2-9</span><h3>Refraction and Total Internal Reflection</h3><p>Snell's law and the critical angle.</p><a href="L21.%20Refraction%20and%20Total%20Internal%20Reflection%20Lab.html">Open Experiment</a></div>
+    <div class="card"><span class=new>NEW</span><span class="tag">Lesson 2-10</span><h3>Lenses and Images</h3><p>Convex and concave lenses, real and virtual images.</p><a href="L22.%20Lenses%20and%20Images%20Lab.html">Open Experiment</a></div>
+    <div class="card"><span class=new>NEW</span><span class="tag">Lesson 2-11</span><h3>Young's Double Slit</h3><p>Fringe spacing y = &lambda;D/d.</p><a href="L23.%20Youngs%20Double%20Slit%20Lab.html">Open Experiment</a></div>
+  </div>
+  <div class="empty" id="empty">No experiment matches your search.</div>
 </div>
-
-<footer>
-  Physics Simulation Lab © 2026
-  <br>
-  Designed for Physics Education | Dr. Yasser
-</footer>
-
+<footer>Physics Simulation Lab &copy; 2026<br>Designed for Physics Education | Dr. Yasser</footer>
 <script>
-function filterExperiments() {
-  const query = document.getElementById("search").value.toLowerCase();
-
-  document.querySelectorAll(".card").forEach(card => {
-    card.style.display =
-      card.innerText.toLowerCase().includes(query) ? "" : "none";
-  });
+function filterExperiments(){
+  const q=document.getElementById("search").value.toLowerCase().trim();let n=0;
+  document.querySelectorAll(".card").forEach(c=>{const ok=c.innerText.toLowerCase().includes(q);c.style.display=ok?"":"none";if(ok)n++});
+  document.querySelectorAll(".grid").forEach(g=>{const v=[...g.children].some(c=>c.style.display!=="none");g.previousElementSibling.style.display=v?"":"none"});
+  document.getElementById("empty").style.display=n?"none":"block";
 }
 </script>
-
 </body>
 </html>
