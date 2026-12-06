@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jupiter’s Moons Lab: Kepler’s Third Law</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f7fb;--card:#fff;--tx:#1c2233;--mut:#5b6478;--ac:#2f5fd0;--bd:#d9deea;--sky:#0b1024}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10131c;--card:#1a1f2d;--tx:#e8ebf3;--mut:#9aa3b8;--ac:#7aa2ff;--bd:#2b3246}}
+:root[data-theme="dark"]{--bg:#10131c;--card:#1a1f2d;--tx:#e8ebf3;--mut:#9aa3b8;--ac:#7aa2ff;--bd:#2b3246}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px}
+h1{font-size:1.4rem;margin:.2em 0}h2{font-size:1.05rem;margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin:12px 0}
+.mut{color:var(--mut);font-size:.92rem}
+canvas{width:100%;height:auto;border-radius:10px;background:var(--sky);display:block}
+.row{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.row label{flex:1 1 220px;font-size:.92rem}
+input[type=range]{width:100%}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.92rem}
+th,td{border:1px solid var(--bd);padding:6px 8px;text-align:center}
+th{background:var(--bg)}
+button{font:inherit;background:var(--ac);color:#fff;border:0;border-radius:8px;padding:6px 12px;cursor:pointer}
+button.alt{background:transparent;color:var(--ac);border:1px solid var(--ac)}
+button:disabled{opacity:.4;cursor:default}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px}
+details{border:1px solid var(--bd);border-radius:8px;padding:8px 10px;margin:8px 0}
+summary{cursor:pointer;font-weight:600}
+.big{font-size:1.25rem;font-weight:700;color:var(--ac)}
+</style></head><body><main>
+<h1>🪐 Jupiter’s Moons Lab</h1>
+<p class="mut">Investigate the orbital radii and periods of Jupiter’s four largest moons and find the mathematical pattern. ⏱ about 12 min.</p>
+
+<div class="card"><h2>1 · Watch the orbits</h2>
+<canvas id="sky" width="640" height="460"></canvas>
+<p class="mut">Not to scale. The farther the moon, the longer its period.</p>
+<div class="row">
+<label>Simulation speed: <b id="spv">1.0</b> days per second<input id="sp" type="range" min="0.2" max="4" step="0.1" value="1"></label>
+<label>Jupiter’s mass: <b id="mv">1.00</b> × real (1.90 × 10²⁷ kg)<input id="m" type="range" min="0.5" max="2" step="0.05" value="1"></label>
+<button class="alt" id="pause">Pause</button>
+</div></div>
+
+<div class="card"><h2>2 · Collect and calculate</h2>
+<p class="mut">For each moon: press <b>Measure</b> to read r and T, then <b>Calculate</b> to get T², r³ and T²/r³. Units: r in 10⁸ m, T in days.</p>
+<div class="scroll"><table><thead><tr><th>Moon</th><th>r (×10⁸ m)</th><th>T (days)</th><th>T²</th><th>r³</th><th>T²/r³</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+<p class="mut">To convert the ratio to day²/m³, multiply by 10⁻²⁴.</p></div>
+
+<div class="card"><h2>3 · Graph: T² against r³</h2>
+<canvas id="gr" width="640" height="320" style="background:var(--card);border:1px solid var(--bd)"></canvas>
+<p class="mut">What shape do the points make? Try changing Jupiter’s mass and watch the slope.</p>
+<p>Average T²/r³: <span class="big" id="avg">—</span></p></div>
+
+<div class="card"><h2>4 · Analyze what you collected</h2>
+<p><b>(a)</b> Does the ratio stay approximately constant for the four moons, or does it vary significantly?</p>
+<details><summary>Show answer</summary>It is approximately constant (about 0.0417 for the first three, 0.0420 for Callisto, a difference below 1%). Small differences come from rounding in the measurements. So T² is proportional to r³.</details>
+<p><b>(b)</b> What property of Jupiter determines this constant, and which physical laws explain it?</p>
+<details><summary>Show answer</summary>The constant depends on Jupiter’s <b>mass</b> M: T²/r³ = 4π²/(GM). It follows from <b>Newton’s law of universal gravitation</b>, F = GMm/r², acting as the <b>centripetal force</b>, mv²/r, with v = 2πr/T. It does not depend on the moon’s mass. This is Kepler’s third law. Test it: halve the mass slider and see the ratio double.</details>
+<p><b>(c)</b> Challenge: use T²/r³ = 4π²/(GM) to estimate Jupiter’s mass (convert days to seconds and 10⁸ m to metres).</p>
+<details><summary>Show answer</summary>M ≈ 1.9 × 10²⁷ kg.</details></div>
+
+<script>
+const moons=[{n:"Io",r:4.22,T:1.77,c:"#e8b923"},{n:"Europa",r:6.71,T:3.55,c:"#cfd8dc"},{n:"Ganymede",r:10.7,T:7.15,c:"#a89c8c"},{n:"Callisto",r:18.8,T:16.7,c:"#8a7260"}];
+const st=moons.map(()=>({meas:false,calc:false,ang:Math.random()*6.28}));
+let k=1,speed=1,paused=false;
+const Tm=i=>moons[i].T/Math.sqrt(k);
+const $=id=>document.getElementById(id);
+const tb=$("tb");
+function render(){
+ tb.innerHTML="";let sum=0,n=0;
+ moons.forEach((m,i)=>{
+  const s=st[i],T=Tm(i),T2=T*T,r3=m.r**3,q=T2/r3;
+  if(s.calc){sum+=q;n++}
+  const tr=document.createElement("tr");
+  tr.innerHTML=`<td style="text-align:left"><span class="dot" style="background:${m.c}"></span>${m.n}</td>
+  <td>${s.meas?m.r:"?"}</td><td>${s.meas?T.toFixed(2):"?"}</td>
+  <td>${s.calc?T2.toFixed(2):"?"}</td><td>${s.calc?r3.toFixed(0):"?"}</td>
+  <td><b>${s.calc?q.toFixed(4):"?"}</b></td><td></td>`;
+  const b=document.createElement("button");
+  b.textContent=!s.meas?"Measure":(!s.calc?"Calculate":"Done ✓");
+  b.disabled=s.calc;
+  b.onclick=()=>{if(!s.meas)s.meas=true;else s.calc=true;render();drawG()};
+  tr.lastElementChild.appendChild(b);tb.appendChild(tr);
+ });
+ $("avg").textContent=n?(sum/n).toFixed(4)+" day²/(10⁸ m)³":"—";
+}
+const sky=$("sky"),cx=sky.getContext("2d");
+const stars=Array.from({length:70},()=>[Math.random()*640,Math.random()*460,Math.random()*1.3]);
+function rpx(i){return 62+moons[i].r*8.2}
+let last=performance.now();
+function frame(t){
+ const dt=Math.min((t-last)/1000,.1);last=t;
+ if(!paused)moons.forEach((m,i)=>{st[i].ang+=dt*speed*2*Math.PI/Tm(i)});
+ cx.clearRect(0,0,640,460);cx.fillStyle="#fff";
+ stars.forEach(s=>{cx.globalAlpha=.6;cx.beginPath();cx.arc(s[0],s[1],s[2],0,7);cx.fill()});cx.globalAlpha=1;
+ const X=320,Y=230;
+ moons.forEach((m,i)=>{cx.strokeStyle="rgba(150,180,255,.45)";cx.setLineDash([4,4]);cx.beginPath();cx.arc(X,Y,rpx(i),0,7);cx.stroke()});
+ cx.setLineDash([]);
+ const g=cx.createRadialGradient(X-8,Y-8,4,X,Y,30);g.addColorStop(0,"#f4d9b0");g.addColorStop(1,"#b5703a");
+ cx.fillStyle=g;cx.beginPath();cx.arc(X,Y,30,0,7);cx.fill();
+ moons.forEach((m,i)=>{const a=st[i].ang,x=X+rpx(i)*Math.cos(a),y=Y+rpx(i)*Math.sin(a);
+  cx.fillStyle=m.c;cx.beginPath();cx.arc(x,y,6,0,7);cx.fill();
+  cx.fillStyle="#dfe6ff";cx.font="12px system-ui";cx.fillText(m.n,x+9,y+4)});
+ requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+const gr=$("gr"),gx=gr.getContext("2d");
+function drawG(){
+ const css=getComputedStyle(document.documentElement),tx=css.getPropertyValue("--tx"),bd=css.getPropertyValue("--bd"),ac=css.getPropertyValue("--ac");
+ gx.clearRect(0,0,640,320);
+ const L=60,B=270,W=560,H=240,xm=7000,ym=300;
+ gx.strokeStyle=bd;gx.fillStyle=tx;gx.font="12px system-ui";gx.lineWidth=1;
+ gx.beginPath();gx.moveTo(L,10);gx.lineTo(L,B);gx.lineTo(L+W,B);gx.stroke();
+ for(let v=0;v<=xm;v+=1000){const x=L+v/xm*W;gx.fillText(v,x-10,B+16)}
+ for(let v=0;v<=ym;v+=100){const y=B-v/ym*H;gx.fillText(v,L-34,y+4)}
+ gx.fillText("r³ (10⁸ m)³",L+W/2-30,B+34);gx.fillText("T² (days²)",4,14);
+ const slope=1/k*0.0417;
+ gx.strokeStyle=ac;gx.globalAlpha=.5;gx.beginPath();gx.moveTo(L,B);gx.lineTo(L+W,B-slope*xm/ym*H);gx.stroke();gx.globalAlpha=1;
+ moons.forEach((m,i)=>{if(!st[i].calc)return;
+  const T=Tm(i),x=L+m.r**3/xm*W,y=B-T*T/ym*H;
+  gx.fillStyle=m.c;gx.strokeStyle=tx;gx.beginPath();gx.arc(x,y,7,0,7);gx.fill();gx.stroke();
+  gx.fillStyle=tx;gx.fillText(m.n,x-14,y-12)});
+}
+$("sp").oninput=e=>{speed=+e.target.value;$("spv").textContent=speed.toFixed(1)};
+$("m").oninput=e=>{k=+e.target.value;$("mv").textContent=k.toFixed(2);render();drawG()};
+$("pause").onclick=e=>{paused=!paused;e.target.textContent=paused?"Play":"Pause"};
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change",drawG);
+render();drawG();
+</script></main></body></html>
